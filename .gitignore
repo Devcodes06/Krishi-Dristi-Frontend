@@ -1,0 +1,16 @@
+# ---- Editor / OS ----
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# ---- Logs / build artifacts (none expected — zero build step, but safe) ----
+*.log
+node_modules/
+dist/
+build/
+
+# ---- Local API override (should not be committed) ----
+.env
+.env.*
+!.env.example

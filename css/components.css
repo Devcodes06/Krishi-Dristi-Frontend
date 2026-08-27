@@ -1,0 +1,143 @@
+/* ============================================================
+   components.css — buttons, chips, bars, meters, ticker
+   ============================================================ */
+
+/* ---- buttons ---- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--accent);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: .16em;
+  padding: 14px 26px;
+  border: 1px solid var(--accent-deep);
+  transition: background-color .2s ease, transform .15s ease;
+}
+.btn:hover { background: var(--accent-deep); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: .55; cursor: wait; }
+body.theme-deep .btn { color: var(--deep-text); }
+
+.btn--ghost {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+}
+.btn--ghost:hover { background: var(--paper-soft); color: var(--ink); }
+.btn--sm { padding: 10px 18px; font-size: 11px; letter-spacing: .12em; }
+
+/* ---- chips ---- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: .12em;
+  padding: 7px 14px;
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  background: transparent;
+  transition: all .2s ease;
+}
+.chip--soil:hover { border-color: var(--accent); color: var(--accent-deep); }
+.chip--soil.is-active {
+  background: var(--accent);
+  border-color: var(--accent-deep);
+  color: var(--paper);
+}
+
+.sev-ok    { border-color: var(--sev-ok);    color: var(--sev-ok); }
+.sev-info  { border-color: var(--sev-info);  color: var(--sev-info); }
+.sev-warn  { border-color: var(--sev-warn);  color: var(--sev-warn); }
+.sev-alert { border-color: var(--sev-alert); color: var(--sev-alert); }
+body.theme-deep .sev-ok,
+body.theme-deep .sev-warn,
+body.theme-deep .sev-alert { filter: brightness(1.45); }
+
+.field-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: .18em;
+  color: var(--ink-faint);
+  margin-bottom: 12px;
+}
+
+.text-input {
+  width: 100%;
+  max-width: 340px;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--line-strong);
+  padding: 10px 2px;
+}
+.text-input:focus { outline: none; border-bottom-color: var(--accent); }
+.text-input::placeholder { color: var(--ink-faint); }
+
+/* ---- confidence bars ---- */
+.bar {
+  width: 100%;
+  height: 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--paper-card);
+  overflow: hidden;
+}
+.bar > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left center;
+}
+
+.meter-track {
+  width: 100%;
+  height: 6px;
+  background: rgba(233, 239, 226, .12);
+  overflow: hidden;
+}
+.meter-fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width .9s cubic-bezier(.22,.61,.36,1);
+}
+
+/* ---- ticker marquee ---- */
+.ticker {
+  overflow: hidden;
+  border-top: 1px solid var(--line);
+  background: var(--paper-soft);
+  position: relative;
+  z-index: 2;
+}
+body.theme-deep .ticker { background: var(--deep-panel); border-top-color: var(--deep-line); }
+.ticker__track {
+  display: inline-flex;
+  gap: 56px;
+  white-space: nowrap;
+  padding: 11px 0;
+  animation: ticker-scroll 38s linear infinite;
+  will-change: transform;
+}
+.ticker:hover .ticker__track { animation-play-state: paused; }
+@keyframes ticker-scroll { to { transform: translateX(-50%); } }
+.ticker__item {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: .14em;
+  color: var(--ink-soft);
+}
+.ticker__item b { color: var(--ink); font-weight: 600; }
+body.theme-deep .ticker__item { color: var(--deep-muted); }
+body.theme-deep .ticker__item b { color: var(--deep-text); }
+.ticker__item--chip {
+  color: var(--paper);
+  background: var(--ink);
+  padding: 3px 10px;
+}

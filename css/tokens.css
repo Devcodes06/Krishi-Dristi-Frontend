@@ -1,0 +1,47 @@
+/* ============================================================
+   KrishiDrishti · design tokens
+   Locked tricolor: paper base / green-ink text / forest accent.
+   Sev colors are desaturated earth tones for STATUS CHIPS ONLY.
+   ============================================================ */
+:root {
+  /* roles */
+  --paper:       #F4F1E8;
+  --paper-soft:  #ECE8D9;
+  --paper-card:  #FAF8EF;
+  --ink:         #20301C;
+  --ink-soft:    #47543E;
+  --ink-faint:   #86907A;
+  --line:        rgba(32, 48, 28, .16);
+  --line-strong: rgba(32, 48, 28, .34);
+
+  --accent:      #2E6B34;
+  --accent-deep: #235229;
+  --accent-tint: #DFE7D6;
+
+  /* deep inversion zone (shades of ink) */
+  --deep-bg:     #141F16;
+  --deep-panel:  #1B291E;
+  --deep-line:   rgba(233, 239, 226, .13);
+  --deep-text:   #E9EFE2;
+  --deep-muted:  #9CAE94;
+
+  /* status chips only */
+  --sev-ok:    var(--accent);
+  --sev-info:  #4E5A46;
+  --sev-warn:  #77621E;
+  --sev-alert: #7E3516;
+
+  /* type */
+  --font-display: "Fraunces", "Nirmala UI", Georgia, serif;
+  --font-body:    "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono:    "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+
+  /* layout */
+  --gutter: clamp(20px, 5vw, 76px);
+  --maxw: 1560px;
+  --masthead-h: 62px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { scroll-behavior: auto; }
+}

@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KrishiDrishti — Field Intelligence Console</title>
+<meta name="description" content="KrishiDrishti reads your field: live soil telemetry, leaf disease scans, water ledger and crop verdicts — built for farmers.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/sections.css">
+</head>
+
+<body>
+<canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+<!-- ================= MASTHEAD ================= -->
+<header class="masthead">
+  <a class="brand" href="#top">
+    <span class="brand__mark">कृ</span>
+    <span class="brand__name">KRISHIDRISHTI</span>
+  </a>
+  <nav class="masthead__nav" aria-label="Sections">
+    <a href="#scan">SCAN</a>
+    <a href="#subterranean">SUBTERRANEAN</a>
+    <a href="#water">WATER</a>
+    <a href="#verdict">VERDICT</a>
+  </nav>
+  <div class="status-chip mode-boot" id="status-chip">
+    <span class="dot"></span><span class="txt">BOOT</span>
+  </div>
+</header>
+<div class="status-note" id="status-note">reaching for pi_ingestion_backend…</div>
+
+<main id="top">
+
+  <!-- ================= HERO ================= -->
+  <section class="wrap hero">
+    <div class="hero__left">
+      <p class="mono hero__kicker" data-reveal>For farmers · for first-generation growers</p>
+      <h1 class="hero__title" data-reveal>Your crops<br>grow with <em>us</em>.</h1>
+      <p class="hero__sub" data-reveal>
+        Farming is guesswork only when nobody is listening. KrishiDrishti listens —
+        a probe in your soil streams its nitrogen, water and warmth; a leaf photo
+        returns a diagnosis; the console tells you what to sow next. No labs.
+        No jargon. Just your field, talking.
+      </p>
+      <div class="hero__cta-row" data-reveal>
+        <a class="btn" href="#scan">SCAN A LEAF</a>
+        <a class="btn btn--ghost" href="#subterranean">GO UNDERGROUND</a>
+      </div>
+    </div>
+
+    <figure class="hero__art" data-drift="-14">
+      <img src="assets/hero-trees.jpg" alt="Tipuana tree canopy reaching into the sky" loading="eager">
+    </figure>
+  </section>
+
+  <!-- ================= TICKER ================= -->
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker__track" id="ticker-track"><!-- built by ticker.js --></div>
+  </div>
+
+  <!-- ================= 01 SCAN ================= -->
+  <section id="scan" class="wrap" style="padding-block: clamp(80px,12vh,160px) clamp(60px,9vh,120px);">
+    <header class="sec-head" data-reveal>
+      <p class="mono sec-index">01 · CANOPY</p>
+      <h2 class="sec-title">Read the leaf before you read the <em>label</em>.</h2>
+    </header>
+
+    <div class="scan-grid">
+      <div class="scan-stage" data-reveal>
+        <div class="scan-stage__head">
+          <span class="mono">SPECIMEN · YOUR UPLOAD</span>
+          <span class="mono" id="scan-status">OPTICS IDLE</span>
+        </div>
+
+        <div class="scan-stage__viewport">
+          <button class="upload-block" id="upload-block" type="button">
+            <svg viewBox="0 0 24 24" class="upload-block__icon" aria-hidden="true">
+              <path d="M12 16V4M12 4l-4 4M12 4l4 4"/>
+              <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
+            </svg>
+            <span class="upload-block__title">UPLOAD LEAF IMAGE</span>
+            <span class="upload-block__sub">Click to choose from your device · JPG or PNG · one clear leaf up close works best</span>
+          </button>
+          <input type="file" id="leaf-file" accept="image/*" hidden>
+
+          <div class="scan-img-wrap" id="scan-img-wrap" hidden>
+            <img id="scan-img" alt="Uploaded leaf specimen">
+            <div id="lesion-layer"></div>
+            <div id="scan-line"></div>
+          </div>
+        </div>
+
+        <div class="scan-foot">
+          <button class="btn" id="scan-btn" type="button">RUN DIAGNOSTIC SCAN</button>
+          <span class="mono">CNN STUB · KEY DEMO_KRISHIDRISHTI_CNN_0000</span>
+        </div>
+      </div>
+
+      <aside class="verdict-panel" id="verdict-panel" data-reveal>
+        <div class="verdict-panel__top">
+          <span class="mono" id="vd-badge">AWAITING FIRST SWEEP</span>
+          <span class="chip sev-warn" id="vd-sev">PENDING</span>
+        </div>
+        <h3 class="vd-name" id="vd-name">Canopy unscanned</h3>
+        <p class="vd-latin" id="vd-latin">the model has not looked yet</p>
+        <p class="vd-note" id="vd-note">
+          Upload a leaf photo and the sweep begins on its own — markers bloom where the
+          model fires, and the verdict types itself out here.
+        </p>
+        <div class="vd-conf-row">
+          <span class="mono">CONFIDENCE</span>
+          <span class="vd-conf-num"><span id="vd-conf">0.0</span>%</span>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= 02 SETUP ================= -->
+  <section id="descent" class="descent wrap" data-reveal>
+    <p class="mono sec-index">02 · SETUP</p>
+    <h2 class="sec-title" style="margin-bottom:clamp(30px,4vw,54px);">Bring the probe <em>online</em>.</h2>
+
+    <div class="setup-grid">
+      <ol class="step-stack">
+        <li class="step">
+          <span class="step__num">01</span>
+          <div class="step__body">
+            <h3 class="step__name">Power the Pi</h3>
+            <p class="step__desc">Plug in the Raspberry Pi and give it about a minute. The field server boots and starts broadcasting on its own — no screens, no commands.</p>
+          </div>
+        </li>
+        <li class="step">
+          <span class="step__num">02</span>
+          <div class="step__body">
+            <h3 class="step__name">Join its network</h3>
+            <p class="step__desc">Connect your phone or laptop to the same network the Pi is on — its own hotspot, or your farm router. One bar of signal is enough.</p>
+          </div>
+        </li>
+        <li class="step">
+          <span class="step__num">03</span>
+          <div class="step__body">
+            <h3 class="step__name">Sink the probe</h3>
+            <p class="step__desc">Push the sensor probe into the soil near your crop's roots — about 15&nbsp;cm deep, right where the feeding happens. Firm the soil back around it.</p>
+          </div>
+        </li>
+        <li class="step">
+          <span class="step__num">04</span>
+          <div class="step__body">
+            <h3 class="step__name">Watch it wake</h3>
+            <p class="step__desc">Within seconds the console below starts streaming live nitrogen, phosphorus, potassium, moisture, temperature and pH. That's your field, talking.</p>
+          </div>
+        </li>
+      </ol>
+
+      <aside class="caution-box">
+        <span class="mono caution-box__head">FIELD CAUTIONS</span>
+        <ul class="caution-box__list">
+          <li>Hard, dry ground? Water it lightly first, then insert the probe — never force it.</li>
+          <li>Keep the Pi shaded and out of rain. A tin cover or upturned pot is enough.</li>
+          <li>Wipe the probe prongs after each season — crusted soil gives false readings.</li>
+          <li>Readings flatlined? Re-seat the probe and replug the Pi before blaming the field.</li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= 03 SUBTERRANEAN (dark zone) ================= -->
+  <section id="subterranean" class="wrap" style="padding-block: clamp(70px,10vh,140px);">
+    <header class="sec-head" data-reveal>
+      <p class="mono sec-index">03 · SUBTERRANEAN</p>
+      <h2 class="sec-title">The <em>X-ray</em> view.</h2>
+    </header>
+
+    <div class="sub-grid">
+      <figure class="root-stage" data-reveal>
+        <p class="mono root-stage__tag">ROOT-ZONE PROBE · 15 &amp; 45 CM</p>
+        <div class="root-stage__imgwrap">
+          <img src="assets/root-xray.jpg" alt="Root system threaded through dark soil, seen in cross-section">
+          <span class="root-glow" id="glow-n" style="left:30%;top:30%;"></span>
+          <span class="root-glow" id="glow-p" style="left:69%;top:36%;"></span>
+          <span class="root-glow" id="glow-k" style="left:35%;top:68%;"></span>
+          <span class="root-glow" id="glow-w" style="left:66%;top:74%;"></span>
+        </div>
+        <figcaption class="mono root-stage__tag" style="margin-top:10px;">
+          N · P · K · MOISTURE · LIVE
+        </figcaption>
+      </figure>
+
+      <div data-reveal>
+        <div class="inst-grid">
+          <article class="inst-card">
+            <div class="inst-card__top"><span class="mono">NITROGEN</span><span class="inst-card__delta" id="dl-n">■</span></div>
+            <div class="inst-card__val"><span id="rd-n">––</span><span class="inst-card__unit">ppm</span></div>
+            <div class="meter-track"><span class="meter-fill" id="mt-n" style="width:2%"></span></div>
+          </article>
+          <article class="inst-card">
+            <div class="inst-card__top"><span class="mono">PHOSPHORUS</span><span class="inst-card__delta" id="dl-p">■</span></div>
+            <div class="inst-card__val"><span id="rd-p">––</span><span class="inst-card__unit">ppm</span></div>
+            <div class="meter-track"><span class="meter-fill" id="mt-p" style="width:2%"></span></div>
+          </article>
+          <article class="inst-card">
+            <div class="inst-card__top"><span class="mono">POTASSIUM</span><span class="inst-card__delta" id="dl-k">■</span></div>
+            <div class="inst-card__val"><span id="rd-k">––</span><span class="inst-card__unit">ppm</span></div>
+            <div class="meter-track"><span class="meter-fill" id="mt-k" style="width:2%"></span></div>
+          </article>
+          <article class="inst-card">
+            <div class="inst-card__top"><span class="mono">SOIL TEMP</span><span class="inst-card__delta" id="dl-t">■</span></div>
+            <div class="inst-card__val"><span id="rd-t">––</span><span class="inst-card__unit">°C</span></div>
+            <div class="meter-track"><span class="meter-fill" id="mt-t" style="width:2%"></span></div>
+          </article>
+          <article class="inst-card">
+            <div class="inst-card__top"><span class="mono">pH</span><span class="inst-card__delta" id="dl-h">■</span></div>
+            <div class="inst-card__val"><span id="rd-h">––</span></div>
+            <div class="meter-track"><span class="meter-fill" id="mt-h" style="width:2%"></span></div>
+          </article>
+          <article class="inst-card">
+            <div class="inst-card__top"><span class="mono">MOISTURE</span><span class="inst-card__delta" id="dl-m">■</span></div>
+            <div class="inst-card__val"><span id="rd-m">––</span><span class="inst-card__unit">%</span></div>
+            <div class="meter-track"><span class="meter-fill" id="mt-m" style="width:2%"></span></div>
+          </article>
+        </div>
+        <div class="dash-foot">
+          <canvas id="moisture-spark" class="spark-canvas" width="440" height="88" aria-hidden="true"></canvas>
+          <span class="mono" style="text-align:right;">MOISTURE · LAST 25 SAMPLES<br><span id="dash-updated">last packet: —</span></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 04 WATER ================= -->
+  <section id="water" class="wrap" style="padding-block: clamp(70px,10vh,140px);">
+    <header class="sec-head" data-reveal>
+      <p class="mono sec-index">04 · WATER</p>
+      <h2 class="sec-title">The water <em>ledger</em>.</h2>
+    </header>
+
+    <div class="water-grid">
+      <div class="water-copy" data-reveal>
+        <p>
+          Not all moisture is money. Plant-available water is the balance in the root
+          zone's account: evapotranspiration withdraws, rain and irrigation deposit.
+        </p>
+        <p>
+          The column tracks that balance in millimetres and converts it into a plain
+          call — hold, irrigate soon, or irrigate now.
+        </p>
+        <div class="water-readout">
+          <span class="water-num"><span id="water-num">61.0</span></span>
+          <span class="mono">MM<br>PLANT-AVAILABLE</span>
+        </div>
+        <div class="bar" style="max-width:460px;"><span class="meter-fill" id="water-meter" style="display:block;"></span></div>
+        <div class="water-call-row">
+          <span class="chip sev-ok" id="water-call">LEDGER OPENING…</span>
+          <span class="mono" id="water-eta">&nbsp;</span>
+        </div>
+      </div>
+
+      <figure class="water-column" data-reveal>
+        <svg id="water-svg" viewBox="0 0 220 340" role="img" aria-label="Water column gauge">
+          <defs>
+            <clipPath id="tank-clip"><rect x="41" y="21" width="138" height="278"/></clipPath>
+          </defs>
+          <rect class="water-tank" x="40" y="20" width="140" height="280"/>
+          <g clip-path="url(#tank-clip)">
+            <rect id="water-fill" class="water-fill" x="41" y="150" width="138" height="149"/>
+          </g>
+          <g class="water-tick">
+            <line x1="40" y1="21"  x2="180" y2="21"/>
+            <line x1="40" y1="114" x2="180" y2="114"/>
+            <line x1="40" y1="207" x2="180" y2="207"/>
+            <line x1="40" y1="299" x2="180" y2="299"/>
+          </g>
+          <g class="water-ticklbl">
+            <text x="188" y="25">90</text>
+            <text x="188" y="118">60</text>
+            <text x="188" y="211">30</text>
+            <text x="188" y="303">0 MM</text>
+          </g>
+        </svg>
+        <figcaption class="mono" style="margin-top:12px;text-align:center;color:var(--ink-faint);">
+          PLANT-AVAILABLE COLUMN · CAPACITY 90 MM
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ================= 05 VERDICT ================= -->
+  <section id="verdict" class="wrap" style="padding-block: clamp(70px,10vh,140px);">
+    <header class="sec-head" data-reveal>
+      <p class="mono sec-index">05 · VERDICT</p>
+      <h2 class="sec-title">What to sow <em>next</em>.</h2>
+    </header>
+
+    <div class="verdict-grid">
+      <div class="advisory-rail" data-reveal>
+        <div>
+          <span class="field-label">SOIL TYPE</span>
+          <div class="chip-row" id="soil-chips"><!-- chips injected --></div>
+        </div>
+        <div class="geo-card">
+          <span class="field-label">LOCATION</span>
+          <p class="geo-status" id="geo-status">Asking your browser for your field's location…</p>
+          <span class="mono" id="geo-coords"></span>
+        </div>
+        <button class="btn" id="advise-btn" type="button">GET ADVISORY</button>
+      </div>
+
+      <div data-reveal>
+        <div class="crop-rows" id="crop-rows"><!-- rows injected --></div>
+
+        <div class="yield-block">
+          <span class="yield-num"><span id="yield-num">––</span></span>
+          <span class="mono">EXPECTED YIELD · T/HECTARE</span>
+          <div class="bar"><span class="meter-fill" id="yield-bar-fill" style="display:block;width:4%;"></span></div>
+        </div>
+        <p class="mono advice-src" id="advice-src" style="margin-top:14px;">waiting for first inference…</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 06 WEATHER ================= -->
+  <section id="weather" class="wrap" style="padding-block: clamp(70px,10vh,140px) clamp(90px,13vh,170px);">
+    <header class="sec-head" data-reveal>
+      <p class="mono sec-index">06 · SKY</p>
+      <h2 class="sec-title">Weather, <em>ahead</em>.</h2>
+    </header>
+    <div class="wx-strip" id="wx-strip" data-reveal-stagger><!-- cards injected --></div>
+    <p class="mono wx-src" id="wx-src">forecast: simulated</p>
+  </section>
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="foot-grid">
+    <div class="foot-col">
+      <span class="mono">ABOUT US</span>
+      <div class="foot-actions">
+        <a class="btn btn--sm" href="#scan">ABOUT US</a>
+      </div>
+    </div>
+    <div class="foot-col">
+      <span class="mono">CONTACT US</span>
+      <div class="foot-actions">
+        <a class="btn btn--sm" href="mailto:hello@krishidrishti.in">EMAIL US</a>
+        <button class="btn btn--sm btn--ghost" type="button">BOOK A CALL</button>
+        <button class="btn btn--sm btn--ghost" type="button">PARTNER WITH US</button>
+      </div>
+    </div>
+    <div class="foot-col">
+      <span class="mono">QUICK LINKS</span>
+      <p class="foot-links">
+        <a href="#scan">Canopy scan</a>
+        <a href="#descent">Probe setup</a>
+        <a href="#subterranean">Live soil</a>
+        <a href="#water">Water ledger</a>
+        <a href="#verdict">Sow verdict</a>
+      </p>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>© <span id="foot-year">2026</span> KrishiDrishti — your crops grow with us.</span>
+    <span class="mono">VANILLA JS · GSAP · LENIS · ZERO BUILD STEP</span>
+  </div>
+</footer>
+
+<noscript><p style="padding:20px;font-family:monospace;">KrishiDrishti needs JavaScript for live telemetry.</p></noscript>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/lenis.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/demo.js"></script>
+<script src="js/canvas.js"></script>
+<script src="js/motion.js"></script>
+<script src="js/ticker.js"></script>
+<script src="js/scan.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/water.js"></script>
+<script src="js/advisory.js"></script>
+<script src="js/weather.js"></script>
+<script src="js/api.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
