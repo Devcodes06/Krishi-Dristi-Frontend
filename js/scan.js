@@ -115,12 +115,14 @@
         const img = $("scan-img");
         img.onload = () => {
           $("upload-block").hidden = true;
+          $("upload-block").style.display = "none";
           $("scan-img-wrap").hidden = false;
+          $("scan-img-wrap").style.display = "block";
           clearLesions();
           setStatus("SPECIMEN LOADED — SWEEP READY");
           const st = $("scan-stage-head-label");
           if (st) st.textContent = "SPECIMEN · " + f.name.slice(0, 26).toUpperCase();
-          runScan();   // auto-sweep the moment an image lands
+          // runScan();   // commented out: user uploads image, sees it, clicks RESCAN CANOPY when ready
         };
         img.src = URL.createObjectURL(f);
       });
