@@ -73,6 +73,8 @@
     KRISHI.bus.on("data", function () {
       const s = KRISHI.state.sensor;
       if (!s) return;
+      const badge = document.getElementById("sim-badge-water");
+      if (badge) badge.style.display = KRISHI.state.mode === "demo" ? "inline" : "none";
       const target = (s.soil.moisture / 100) * C.CAPACITY_MM;
       mm = mm * 0.7 + target * 0.3;
       render();

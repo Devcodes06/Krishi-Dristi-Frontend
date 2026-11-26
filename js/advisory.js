@@ -1,7 +1,8 @@
 /* ============================================================
    advisory.js — VERDICT section.
-   Soil-type chips + automatic browser geolocation → top-3
-   crops with confidence bars, expected-yield ticker, tips.
+   Soil-type chips → PUT /api/config on change.
+   Reads /api/latest → prediction.top_crops; confidence (0-1)
+   converted to percent; expected_yield_kg_ha converted to t/ha.
    Location is NOT optional: requested on load via the
    browser's permission popup; page works regardless of answer.
    ============================================================ */
@@ -18,18 +19,26 @@
       b.className = "chip chip--soil";
       b.dataset.soil = st;
       b.textContent = st.toUpperCase();
-      if (st === C.DEFAULT_SOIL) { b.classList.add("is-active"); KRISHI.state.soilType = st; }
+      if (st === C.DEFAULT_SOIL) {
+        b.classList.add("is-active");
+        KRISHI.state.soilType = st;
+      }
       b.addEventListener("click", () => selectSoil(b));
       container.appendChild(b);
       chips.push(b);
     });
   }
 
-  function selectSoil(btn) {
+  async function selectSoil(btn) {
     chips.forEach(c => c.classList.remove("is-active"));
     btn.classList.add("is-active");
     KRISHI.state.soilType = btn.dataset.soil;
-    KRISHI.api.pollNow();
+    try {
+      await KRISHI.api.configPut({ soil_type: btn.dataset.soil });
+    } catch (e) {
+      // 401 → login overlay shown by api.js; other errors are non-fatal.
+      console.error("config PUT failed", e);
+    }
   }
 
   /* ---- geolocation: asked once, on load, via the browser popup ---- */
@@ -71,16 +80,18 @@
 
     P.top_crops.forEach((c, i) => {
       const meta = C.CROPS[c.crop] || {};
+      const confPct = Math.round(c.confidence * 100);
+      const yieldT = P.expected_yield_kg_ha != null ? P.expected_yield_kg_ha / 1000 : null;
       const row = document.createElement("article");
       row.className = "crop-row";
       row.innerHTML =
         '<span class="crop-row__rank">0' + (i + 1) + "</span>" +
         '<h3 class="crop-row__name">' + String(c.crop).toUpperCase() + "</h3>" +
         '<div class="crop-row__conf"><div class="bar"><span style="width:' +
-          Math.round(c.probability) + '%"></span></div></div>' +
-        '<span class="crop-row__pct"><b>' + Number(c.probability).toFixed(1) + "%</b></span>" +
+        confPct + '%"></span></div></div>' +
+        '<span class="crop-row__pct"><b>' + confPct.toFixed(1) + "%</b></span>" +
         '<p class="crop-row__meta"><strong>' + (meta.season || "seasonal") +
-          "</strong> · water: " + (meta.water || "—") + "</p>" +
+        "</strong> · water: " + (meta.water || "—") + "</p>" +
         '<p class="crop-row__tip">' + (meta.tip || C.GENERIC_TIP) + "</p>";
       rowsWrap.appendChild(row);
     });
@@ -92,10 +103,11 @@
       });
     }
 
-    KRISHI.motion.tickNumber($("yield-num"), P.expected_yield, 2);
+    const el = $("yield-num");
+    if (el) KRISHI.motion.tickNumber(el, yieldT != null ? yieldT : 0, 2);
     const bar = $("yield-bar-fill");
-    if (bar && P.expected_yield != null) {
-      bar.style.width = KRISHI.util.clamp(P.expected_yield * 12, 4, 96) + "%";
+    if (bar) {
+      bar.style.width = KRISHI.util.clamp((yieldT || 0) * 12, 4, 96) + "%";
     }
     const src = $("advice-src");
     if (src) {
@@ -103,7 +115,7 @@
         ? " · @ " + KRISHI.state.location.lat + "°N " + KRISHI.state.location.lon + "°E"
         : "";
       src.textContent = (KRISHI.state.mode === "live"
-        ? "inference: live · pi_ingestion_backend" : "inference: onboard simulation (demo)") + loc;
+        ? "inference: live · station stream" : "inference: onboard simulation (demo)") + loc;
     }
   }
 

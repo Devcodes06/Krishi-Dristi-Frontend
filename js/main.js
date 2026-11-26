@@ -30,9 +30,9 @@
       const note = document.getElementById("status-note");
       if (note) {
         note.textContent =
-          mode === "live" ? "pi_ingestion_backend · streaming" :
+          mode === "live" ? "station stream · streaming" :
           mode === "demo" ? "backend unreachable · onboard simulation running" :
-                            "reaching for pi_ingestion_backend…";
+                            "waiting for station credentials…";
       }
     }
 
@@ -47,17 +47,41 @@
       }
     });
 
-    /* 5 · footer clock */
+    /* 5 · login form wiring */
+    const form = document.getElementById("login-form");
+    if (form) {
+      form.addEventListener("submit", async function (ev) {
+        ev.preventDefault();
+        const errEl = document.getElementById("login-error");
+        if (errEl) errEl.textContent = "";
+        try {
+          await KRISHI.api.login(
+            document.getElementById("login-user").value,
+            document.getElementById("login-pass").value
+          );
+          showLogin(false);
+          KRISHI.api.startPolling();
+        } catch (e) {
+          if (errEl) errEl.textContent = "Invalid credentials";
+        }
+      });
+    }
+
+    /* 6 · start polling only if already authenticated; otherwise login overlay shows */
+    paintChip("boot");
+    if (KRISHI.api.token()) {
+      KRISHI.api.startPolling();
+    } else {
+      showLogin(true);
+    }
+
+    /* 7 · footer clock */
     function clock() {
       const el = document.getElementById("foot-time");
       if (el) el.textContent = new Date().toLocaleTimeString();
     }
     clock();
     setInterval(clock, 30000);
-
-    /* 6 · start polling (mode events flip the chip) */
-    paintChip("boot");
-    KRISHI.api.startPolling();
   }
 
   if (document.readyState === "loading") {

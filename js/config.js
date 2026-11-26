@@ -20,8 +20,20 @@ KRISHI.CONFIG = {
     weather: "DEMO_KRISHIDRISHTI_WX_00000"
   },
 
-  SOIL_TYPES: ["alluvial", "loamy", "black", "clay", "red", "sandy"],
-  DEFAULT_SOIL: "loamy",
+  SOIL_TYPES: [
+    "Alluvial Soil",
+    "Alluvial & Red/Yellow Soil",
+    "Black Soil",
+    "Coastal Alluvial Soil",
+    "Laterite Soil",
+    "Mountainous Soil",
+    "Red & Laterite Soil",
+    "Red Soil",
+    "Red and Laterite Soil",
+    "Sandy Soil",
+    "Terai Alluvial Soil"
+  ],
+  DEFAULT_SOIL: "Alluvial Soil",
 
   DEMO: {
     npk:  { nitrogen: [68, 132], phosphorus: [24, 62], potassium: [32, 84] },

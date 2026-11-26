@@ -17,6 +17,30 @@
 </head>
 
 <body>
+<!-- ================= LOGIN OVERLAY ================= -->
+<section id="login-overlay" class="login-overlay" aria-modal="true" role="dialog" aria-label="Sign in">
+  <div class="login-card">
+    <div class="login-header">
+      <span class="brand__mark">कृ</span>
+      <span class="brand__name">KRISHIDRISHTI</span>
+    </div>
+    <h2 class="login-title">Sign in to the field console</h2>
+    <p class="login-sub">Enter your station credentials to stream live soil telemetry.</p>
+    <form id="login-form" novalidate>
+      <div class="field">
+        <label class="field-label" for="login-user">Username</label>
+        <input type="text" id="login-user" name="username" required placeholder="admin" class="text-input" autocomplete="username">
+      </div>
+      <div class="field">
+        <label class="field-label" for="login-pass">Password</label>
+        <input type="password" id="login-pass" name="password" required placeholder="••••••••" class="text-input" autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn login-btn">SIGN IN</button>
+      <p id="login-error" class="login-error"></p>
+    </form>
+  </div>
+</section>
+
 <canvas id="bg-canvas" aria-hidden="true"></canvas>
 
 <!-- ================= MASTHEAD ================= -->
@@ -35,7 +59,7 @@
     <span class="dot"></span><span class="txt">BOOT</span>
   </div>
 </header>
-<div class="status-note" id="status-note">reaching for pi_ingestion_backend…</div>
+<div class="status-note" id="status-note">waiting for station credentials…</div>
 
 <main id="top">
 
@@ -260,6 +284,7 @@
         <div class="water-call-row">
           <span class="chip sev-ok" id="water-call">LEDGER OPENING…</span>
           <span class="mono" id="water-eta">&nbsp;</span>
+          <span class="mono sim-badge" id="sim-badge-water" style="display:none;">SIMULATION (SENSOR OFFLINE)</span>
         </div>
       </div>
 
