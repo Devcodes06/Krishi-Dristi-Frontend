@@ -198,3 +198,29 @@ Inputs `n`, `p`, `k`, `ph` come from the snapshot. `temperature`, `humidity`,
 `rainfall`, `annual_rainfall` come from `krishi_model/src/climate_lookup.py`
 using config `district` + `season`. `soil_type`, `district`, `season` come from
 config.
+
+---
+
+## Additions (Phase 2)
+
+### New env vars (mirrored in `.env.example`)
+
+`APP_ENV=dev\|prod` (default `dev`) ; `JWT_EXPIRE_MINUTES` (default 720) ;
+`MOCK_SEED` (mock source seed, deterministic when set) ; `MOCK_FAULT_RATE`
+(0-1, default 0, injects bad/missing mock readings for validator testing).
+
+### Error body format
+
+FastAPI default: `{"detail": str}`.
+- 401 — missing / bad / expired token on protected endpoints.
+- 403 — never used.
+- 422 — request validation failure (bad config values, unknown config keys,
+  history limit above 1000).
+- 429 — login rate limit exceeded (5 failed attempts per 60 s per client IP).
+- 503 — auth not configured (JWT_SECRET or ADMIN_PASSWORD_HASH missing).
+
+### Auth rule (updated)
+
+`POST /api/auth/login` is public. All endpoints except `/api/health` and
+`POST /api/auth/login` require `Authorization: Bearer <token>`.
+
