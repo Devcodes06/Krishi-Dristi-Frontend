@@ -52,14 +52,20 @@
     if (!gsapOK || !window.ScrollTrigger) return;
     const zone = document.getElementById("subterranean");
     if (!zone) return;
+    // Start from the section HEADING (not the padded section edge) so the
+    // theme flips when the X-ray title arrives, not while Setup is still visible.
+    const head = zone.querySelector(".sec-head") || zone;
     ScrollTrigger.create({
-      trigger: zone,
+      trigger: head,
       start: "top 55%",
+      endTrigger: zone,
       end: "bottom 45%",
       onToggle(self) {
         document.body.classList.toggle("theme-deep", self.isActive);
       }
     });
+    // Images load after the first layout pass and shift section positions.
+    window.addEventListener("load", () => ScrollTrigger.refresh());
   }
 
   /* ---- gentle parallax for strata bands & hero art ---- */
