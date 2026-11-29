@@ -15,7 +15,7 @@ KRISHI.CONFIG = {
   // production deployments. Left empty on purpose — no secrets or endpoints
   // are checked into this file. When empty and not on localhost, the frontend
   // stays in demo mode and shows an "API not configured" banner.
-  PROD_API_BASE: "",
+  PROD_API_BASE: "https://pi.taildd6ed8.ts.net",
 
   API_BASE: (function () {
     const queryApi = new URLSearchParams(location.search).get("api");
@@ -31,7 +31,7 @@ KRISHI.CONFIG = {
   TIMEOUT_MS: 3500,
 
   KEYS: {
-    cnn:     "DEMO_KRISHIDRISHTI_CNN_0000",
+    cnn: "DEMO_KRISHIDRISHTI_CNN_0000",
     weather: "DEMO_KRISHIDRISHTI_WX_00000"
   },
 
@@ -51,7 +51,7 @@ KRISHI.CONFIG = {
   DEFAULT_SOIL: "Alluvial Soil",
 
   DEMO: {
-    npk:  { nitrogen: [68, 132], phosphorus: [24, 62], potassium: [32, 84] },
+    npk: { nitrogen: [68, 132], phosphorus: [24, 62], potassium: [32, 84] },
     soil: { temperature: [21.5, 30.5], moisture: [36, 74], ph: [5.9, 7.5] }
   },
 
@@ -68,18 +68,18 @@ KRISHI.CONFIG = {
   WX_DAYS: ["MON", "TUE", "WED", "THU", "FRI", "SAT"],
 
   CROPS: {
-    rice:      { season: "Kharif · Jun–Jul sow",        water: "standing water ~5cm",         tip: "Transplant 21-day seedlings; keep bunds sealed." },
-    wheat:     { season: "Rabi · Nov–Dec sow",          water: "4–5 irrigations",             tip: "Sow 15–18cm rows; top-dress N at tillering." },
-    maize:     { season: "Kharif / Rabi",               water: "moderate, well-drained",      tip: "Dibble sow 20×15cm; hoe at knee-high stage." },
-    cotton:    { season: "Kharif · Apr–Jun sow",        water: "deep, infrequent",            tip: "Space 90×60cm; scout pink bollworm weekly." },
-    sugarcane: { season: "Feb–Mar / Oct plant",         water: "heavy, 12–14 irrigations",    tip: "Earthing-up at 90 days; trash-mulch to hold moisture." },
-    chickpea:  { season: "Rabi · Oct sow",              water: "residual moisture only",      tip: "Seed-treat with Rhizobium; never waterlog." },
-    mungbean:  { season: "Summer / Kharif",             water: "light, frequent",             tip: "Pick pods in 2–3 rounds; watch whitefly." },
-    mustard:   { season: "Rabi · Sep–Oct sow",          water: "one pre-flower irrigation",   tip: "Thin at 15 days; catch aphid colonies early." },
-    banana:    { season: "Year-round in Bengal",        water: "high, weekly",                tip: "Prop plants at bunch stage; strip suckers to flower." },
-    potato:    { season: "Rabi · Oct–Nov plant",        water: "light but regular",           tip: "Earth up at 25–30 days; stop water 10 days before haulm cutting." },
-    jute:      { season: "Kharif · Feb–Apr sow",        water: "retting water at harvest",    tip: "Harvest 100–110 DAS; arrange retting bundles." },
-    groundnut: { season: "Kharif / Summer",             water: "critical at pegging",         tip: "Apply gypsum at flowering for pod fill." }
+    rice: { season: "Kharif · Jun–Jul sow", water: "standing water ~5cm", tip: "Transplant 21-day seedlings; keep bunds sealed." },
+    wheat: { season: "Rabi · Nov–Dec sow", water: "4–5 irrigations", tip: "Sow 15–18cm rows; top-dress N at tillering." },
+    maize: { season: "Kharif / Rabi", water: "moderate, well-drained", tip: "Dibble sow 20×15cm; hoe at knee-high stage." },
+    cotton: { season: "Kharif · Apr–Jun sow", water: "deep, infrequent", tip: "Space 90×60cm; scout pink bollworm weekly." },
+    sugarcane: { season: "Feb–Mar / Oct plant", water: "heavy, 12–14 irrigations", tip: "Earthing-up at 90 days; trash-mulch to hold moisture." },
+    chickpea: { season: "Rabi · Oct sow", water: "residual moisture only", tip: "Seed-treat with Rhizobium; never waterlog." },
+    mungbean: { season: "Summer / Kharif", water: "light, frequent", tip: "Pick pods in 2–3 rounds; watch whitefly." },
+    mustard: { season: "Rabi · Sep–Oct sow", water: "one pre-flower irrigation", tip: "Thin at 15 days; catch aphid colonies early." },
+    banana: { season: "Year-round in Bengal", water: "high, weekly", tip: "Prop plants at bunch stage; strip suckers to flower." },
+    potato: { season: "Rabi · Oct–Nov plant", water: "light but regular", tip: "Earth up at 25–30 days; stop water 10 days before haulm cutting." },
+    jute: { season: "Kharif · Feb–Apr sow", water: "retting water at harvest", tip: "Harvest 100–110 DAS; arrange retting bundles." },
+    groundnut: { season: "Kharif / Summer", water: "critical at pegging", tip: "Apply gypsum at flowering for pod fill." }
   },
   GENERIC_TIP: "Match sowing window to local rainfall onset; validate with a soil test before fertilising."
 };
@@ -100,16 +100,16 @@ KRISHI.state = {
 KRISHI.bus = (function () {
   const map = {};
   return {
-    on(type, fn)   { (map[type] = map[type] || []).push(fn); },
+    on(type, fn) { (map[type] = map[type] || []).push(fn); },
     emit(type, data) { (map[type] || []).forEach(fn => { try { fn(data); } catch (e) { console.error("[bus]", type, e); } }); }
   };
 })();
 
 /* ---------- shared helpers ---------- */
 KRISHI.util = {
-  rand(min, max)        { return Math.random() * (max - min) + min; },
-  clamp(v, min, max)    { return Math.min(max, Math.max(min, v)); },
-  fmt(v, dec)           { return Number(v).toFixed(dec == null ? 1 : dec); },
+  rand(min, max) { return Math.random() * (max - min) + min; },
+  clamp(v, min, max) { return Math.min(max, Math.max(min, v)); },
+  fmt(v, dec) { return Number(v).toFixed(dec == null ? 1 : dec); },
   /* ?motion=on|off overrides the OS setting (test hook) */
   reducedMotion() {
     const q = new URLSearchParams(location.search).get("motion");
