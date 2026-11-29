@@ -67,9 +67,18 @@
       });
     }
 
-    /* 6 · start polling only if already authenticated; otherwise login overlay shows */
+    /* 6 · start polling only if authenticated AND API is configured;
+         otherwise show the "API not configured" banner and stay in demo. */
     paintChip("boot");
-    if (KRISHI.api.token()) {
+    const isLocalhost =
+      location.hostname === "localhost" || location.hostname === "127.0.0.1";
+    const apiConfigured =
+      isLocalhost || !!KRISHI.CONFIG.PROD_API_BASE;
+    const banner = document.getElementById("api-banner");
+    if (!apiConfigured && banner) {
+      banner.style.display = "flex";
+    }
+    if (KRISHI.api.token() && apiConfigured) {
       KRISHI.api.startPolling();
     } else {
       showLogin(true);

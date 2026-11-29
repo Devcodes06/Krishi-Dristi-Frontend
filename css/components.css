@@ -105,6 +105,43 @@ body.theme-deep .sev-alert { filter: brightness(1.45); }
 .login-error { color: var(--sev-alert); font-family: var(--font-mono); font-size: 11px; margin-top: 12px; min-height: 16px; }
 .sim-badge { color: var(--sev-alert); font-weight: 600; margin-left: 10px; }
 
+/* ---- API not configured banner ---- */
+.api-banner {
+  position: fixed;
+  top: calc(var(--masthead-h) + 10px);
+  left: var(--gutter);
+  right: var(--gutter);
+  z-index: 950;
+  display: none;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border: 1px solid var(--sev-alert);
+  background: rgba(126, 53, 22, 0.10);
+  color: var(--sev-alert);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: .12em;
+  border-radius: 6px;
+}
+body.theme-deep .api-banner {
+  background: rgba(126, 53, 22, 0.25);
+  border-color: var(--sev-alert);
+  color: var(--sev-alert);
+}
+
+/* ---- API warning line ---- */
+.api-warning {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: .08em;
+  color: var(--ink-faint);
+  margin-top: 8px;
+  padding: 6px 10px;
+  border-left: 2px solid var(--line-strong);
+  background: var(--paper-soft);
+}
+
 /* ---- confidence bars ---- */
 .bar {
   width: 100%;

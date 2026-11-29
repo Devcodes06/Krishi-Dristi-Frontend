@@ -96,6 +96,30 @@
       rowsWrap.appendChild(row);
     });
 
+    // First warning (if any) as a small muted mono line under the crop list.
+    const warningsBox = $("api-warnings");
+    if (warningsBox) {
+      warningsBox.innerHTML = "";
+      if (P.warnings && P.warnings.length > 0) {
+        const line = document.createElement("div");
+        line.className = "api-warning";
+        line.textContent = P.warnings[0];
+        warningsBox.appendChild(line);
+      }
+    }
+
+    // Status chip text from /api/latest.status (ok / degraded / stale / warming_up).
+    const statusBox = $("api-status");
+    if (statusBox) {
+      statusBox.textContent = (KRISHI.state.latestStatus || "—").toUpperCase();
+      statusBox.className = "mono";
+      const s = KRISHI.state.latestStatus;
+      if (s === "ok") statusBox.classList.add("sev-ok");
+      else if (s === "degraded") statusBox.classList.add("sev-warn");
+      else if (s === "stale") statusBox.classList.add("sev-warn");
+      else if (s === "warming_up") statusBox.classList.add("sev-info");
+    }
+
     if (window.gsap && !KRISHI.util.reducedMotion()) {
       document.querySelectorAll(".crop-row__conf .bar > span").forEach(span => {
         gsap.fromTo(span, { scaleX: 0 },

@@ -64,18 +64,29 @@ krishidristi/
 Zero build step. Serve the folder and open it:
 
 ```bash
-cd krishidristi
+cd Krishi-Dristi-Frontend
 python -m http.server 8123
 # open http://localhost:8123
 ```
 
-### Backend wiring / demo fallback
+### Backend wiring / API configuration
 
-The frontend polls the API at `http://localhost:8000` (configurable). If the
-backend is unreachable, it automatically falls back to an **onboard demo
-simulation** so the whole experience still works offline.
+The frontend talks to the KrishiDrishti backend REST API (`/api/auth/login`,
+`/api/latest`, `/api/config`, `/api/history`, `/api/health`).
 
-Apply your own backend base at runtime without editing code:
+**API base resolution order:**
+1. The `?api=` query parameter — honoured **only** when `location.hostname`
+   is `localhost` or `127.0.0.1` (so a deployed build never points at a
+   developer's local backend).
+2. `PROD_API_BASE` in [js/config.js](js/config.js) — set this to your Tailscale
+   Funnel URL (no trailing slash) for production deployments.
+3. Fallback `http://localhost:8000` for local development.
+
+If you are **not** on localhost and `PROD_API_BASE` is empty, the frontend
+stays in demo mode and shows an "API not configured" banner — it will not call
+any API endpoint.
+
+Apply your own backend base at runtime (localhost only):
 
 ```url
 http://localhost:8123/?api=http://localhost:8000
@@ -84,21 +95,37 @@ http://localhost:8123/?api=http://localhost:8000
 All configurable knobs — API base, poll cadence, demo telemetry ranges, crop
 cards, soil types — live in [js/config.js](js/config.js).
 
+### Authentication
+
+`/api/latest`, `/api/config` and `/api/history` require a bearer token. On
+first load the login overlay appears; enter your station credentials (POST
+`/api/auth/login`) and the token is stored in `sessionStorage`. A 401 response
+clears the token and re-shows the overlay.
+
 ### Local integration test
 
-The `tests/mock_api.py` fastAPI stub serves the exact backend contract:
+The `tests/mock_api.py` FastAPI stub serves the exact backend contract
+(login, `/api/latest`, `/api/config`, `/api/history`, `/api/health`) with dummy
+data:
 
 ```bash
-python. -m uvicorn tests.mock_api:app --port 8010
+python -m uvicorn tests.mock_api:app --port 8010
 # then:  http://localhost:8123/?api=http://localhost:8010
 ```
 
 ## API contract (expected from the backend)
 
-| Endpoint | Params | Returns |
-|----------|--------|---------|
-| `GET /api/sensor-data` | – | latest `{ npk:{…}, soil:{…} }` readings |
-| `GET /api/predict` | `soil_type` | `{ top_crops:[…], expected_yield }` |
+| Endpoint | Auth | Returns |
+|----------|------|---------|
+| `POST /api/auth/login` | No | `{ token, expires_in }` |
+| `GET /api/latest` | Yes | `LatestPayload` — `{ status, sensor, prediction, config }` |
+| `GET /api/history?limit=&since=` | Yes | `{ device_id, items:[HistoryItem] }` |
+| `GET /api/config` | Yes | `{ device_id, district, season, soil_type }` |
+| `PUT /api/config` | Yes | Updated config (validate season / soil_type / district) |
+| `GET /api/health` | No | `{ status, uptime_s, sensor_mode, last_snapshot_ts, db_ok }` |
+
+Frontend performs conversions the backend never does: `confidence * 100` →
+percent; `yield kg/ha / 1000` → t/ha.
 
 ## Design
 

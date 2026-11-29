@@ -115,6 +115,7 @@
     S.failures = 0;
     S.sensor = normalize(data.sensor);
     S.prediction = data.prediction;
+    S.latestStatus = data.status;
     pushHistory(S.sensor);
     S.samples++;
     S.lastUpdate = data.timestamp ? data.timestamp * 1000 : Date.now();

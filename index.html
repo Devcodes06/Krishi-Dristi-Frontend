@@ -41,6 +41,12 @@
   </div>
 </section>
 
+<!-- ================= API NOT CONFIGURED BANNER ================= -->
+<div id="api-banner" class="api-banner" role="alert" style="display:none;">
+  <span class="mono">API not configured</span>
+  <span class="mono">Set PROD_API_BASE in js/config.js to the Tailscale Funnel URL.</span>
+</div>
+
 <canvas id="bg-canvas" aria-hidden="true"></canvas>
 
 <!-- ================= MASTHEAD ================= -->
@@ -335,11 +341,16 @@
           <p class="geo-status" id="geo-status">Asking your browser for your field's location…</p>
           <span class="mono" id="geo-coords"></span>
         </div>
+        <div class="api-status-line">
+          <span class="field-label">API STATUS</span>
+          <span class="mono" id="api-status">--</span>
+        </div>
         <button class="btn" id="advise-btn" type="button">GET ADVISORY</button>
       </div>
 
       <div data-reveal>
-        <div class="crop-rows" id="crop-rows"><!-- rows injected --></div>
+      <div class="crop-rows" id="crop-rows"><!-- rows injected --></div>
+      <div id="api-warnings" class="api-warnings"></div>
 
         <div class="yield-block">
           <span class="yield-num"><span id="yield-num">––</span></span>

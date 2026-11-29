@@ -11,7 +11,22 @@ window.KRISHI = window.KRISHI || {};
 KRISHI.CONFIG = {
   NAME: "KrishiDrishti",
 
-  API_BASE: new URLSearchParams(location.search).get("api") || "http://localhost:8000",
+  // PROD_API_BASE: set to the Tailscale Funnel URL (no trailing slash) for
+  // production deployments. Left empty on purpose — no secrets or endpoints
+  // are checked into this file. When empty and not on localhost, the frontend
+  // stays in demo mode and shows an "API not configured" banner.
+  PROD_API_BASE: "",
+
+  API_BASE: (function () {
+    const queryApi = new URLSearchParams(location.search).get("api");
+    const isLocalhost =
+      location.hostname === "localhost" || location.hostname === "127.0.0.1";
+    // ?api= override is only honoured on localhost so a deployed build never
+    // accidentally points at a developer's local backend.
+    if (queryApi && isLocalhost) return queryApi;
+    if (KRISHI.CONFIG.PROD_API_BASE) return KRISHI.CONFIG.PROD_API_BASE;
+    return "http://localhost:8000";
+  })(),
   POLL_MS: 5000,
   TIMEOUT_MS: 3500,
 
