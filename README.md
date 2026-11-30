@@ -13,7 +13,7 @@ and what to sow next. Built in West Bengal, for Indian fields 🇮🇳.
 ## Features
 
 - **Hero** — field photography + farmer-focused copy, smooth GSAP/Lenis scroll narrative.
-- **Canopy scan** — upload a leaf photo → sweeping scan strips → lesion bloom → verdict.
+- **Canopy scan** — upload a leaf photo → client-side resize → POST `/api/scan` → top-3 disease candidates with confidence, healthy/diseased chip, and backend warnings. Live model in live mode; clearly-labelled "DEMO RESULT — NOT A REAL DIAGNOSIS" in demo mode. No lesion localization (the model gives no bounding boxes).
 - **Setup guide** — step-by-step Raspberry Pi probe installation (+ field cautions).
 - **Live soil / X-ray view** — N·P·K + temperature/moisture/pH dashboard with glow markers.
 - **Water ledger** — daily evapotranspiration budget, rain, and ETA math.
@@ -122,6 +122,7 @@ python -m uvicorn tests.mock_api:app --port 8010
 | `GET /api/history?limit=&since=` | Yes | `{ device_id, items:[HistoryItem] }` |
 | `GET /api/config` | Yes | `{ device_id, district, season, soil_type }` |
 | `PUT /api/config` | Yes | Updated config (validate season / soil_type / district) |
+| `POST /api/scan` | Yes | `{ device_id, timestamp, status, top:[{label,crop,condition,healthy,confidence}], model:{name,version}, warnings }` — 413/415/422/429/503 on error |
 | `GET /api/health` | No | `{ status, uptime_s, sensor_mode, last_snapshot_ts, db_ok }` |
 
 Frontend performs conversions the backend never does: `confidence * 100` →

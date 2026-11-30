@@ -1,6 +1,6 @@
 import time
 import uuid
-from fastapi import FastAPI, HTTPException, status
+from fastapi import FastAPI, HTTPException, status, Header, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 
@@ -159,6 +159,37 @@ def history(limit: int = 120, since: float | None = None):
 def health():
     return {"status": "ok", "uptime_s": int(time.time()), "sensor_mode": "mock",
             "last_snapshot_ts": time.time(), "db_ok": True}
+
+
+@app.post("/api/scan")
+def scan(image: UploadFile = File(None), authorization: str = Header(None)):
+    """Contract-shaped scan stub for local integration testing."""
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="missing or invalid token")
+    if image is None:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="no image file provided")
+    data = image.file.read()
+    if len(data) == 0:
+        raise HTTPException(status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, detail="empty file")
+    top = [
+        {"label": "Tomato___healthy", "crop": "Tomato", "condition": "healthy",
+         "healthy": True, "confidence": 0.92},
+        {"label": "Tomato___Early_blight", "crop": "Tomato", "condition": "Early blight",
+         "healthy": False, "confidence": 0.06},
+        {"label": "Tomato___Late_blight", "crop": "Tomato", "condition": "Late blight",
+         "healthy": False, "confidence": 0.02},
+    ]
+    return {
+        "device_id": STATE["device_id"],
+        "timestamp": time.time(),
+        "status": "ok",
+        "top": top,
+        "model": {"name": "mobilenetv2-plantvillage-38", "version": "stub-1.0.0"},
+        "warnings": ["Model covers only its 14 crops: " + ", ".join(
+            ["Apple","Blueberry","Cherry","Corn (maize)","Grape","Orange",
+             "Peach","Pepper (bell)","Potato","Raspberry","Soybean","Squash",
+             "Strawberry","Tomato"])],
+    }
 
 
 if __name__ == "__main__":

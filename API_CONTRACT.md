@@ -224,3 +224,70 @@ FastAPI default: `{"detail": str}`.
 `POST /api/auth/login` is public. All endpoints except `/api/health` and
 `POST /api/auth/login` require `Authorization: Bearer <token>`.
 
+---
+
+## Additions (Phase 5)
+
+### POST /api/scan
+Auth required (`Authorization: Bearer <token>`).
+Content-Type: `multipart/form-data` with exactly one file field named `image`.
+Accepted image types: JPEG, PNG, WEBP (sniffed from file bytes, not only the
+`Content-Type` header).
+Max body: `SCAN_MAX_BYTES` (default 6291456 bytes = 6 MiB).
+
+Response:
+```json
+{
+  \"device_id\": str,
+  \"timestamp\": float,
+  \"status\": \"ok\" | \"uncertain\",
+  \"top\": [
+    {
+      \"label\": str,
+      \"crop\": str,
+      \"condition\": str,
+      \"healthy\": bool,
+      \"confidence\": float   # 0-1
+    }
+  ],
+  \"model\": {
+    \"name\": \"mobilenetv2-plantvillage-38\",
+    \"version\": str
+  },
+  \"warnings\": [ str ]
+}
+```
+- `top` has exactly 3 items, sorted by confidence descending.
+- `status` is `\"uncertain\"` when `top[0].confidence < SCAN_MIN_CONFIDENCE`
+  (default 0.60), otherwise `\"ok\"`.
+- `warnings` always includes a note that the model covers only its 14 crops;
+  when `uncertain`, also includes a \"retake the photo\" note.
+- `healthy` is `true` when the condition contains \"healthy\" (case-insensitive).
+- `crop` / `condition` are parsed from the label (`crop___condition`, underscores
+  to spaces, parenthetical artefacts stripped sensibly).
+
+Errors (FastAPI default body `{\"detail\": str}`):
+- 401 — no / invalid / expired token.
+- 413 — request body larger than `SCAN_MAX_BYTES`.
+- 415 — file is not JPEG/PNG/WEBP or is not a decodable image.
+- 422 — no `image` file field present.
+- 429 — more than 10 scans per minute per authenticated user (separate limiter
+  from the login limiter).
+- 503 `{\"detail\": \"scanner unavailable\"}` — the TFLite runtime or model failed
+  to load (startup), or inference failed at request time.
+
+### New env vars (mirrored in `.env.example`)
+`DISEASE_MODEL_PATH=./disease_model/leaf_disease.tflite` ;
+`DISEASE_LABELS_PATH=./disease_model/labels.json` ;
+`SCAN_MAX_BYTES=6291456` (default 6 MiB) ;
+`SCAN_MIN_CONFIDENCE=0.60` (default 0.60).
+
+### Scanner startup
+The scanner is loaded in `app/core/lifecycle.py` inside try/except. If the
+runtime (`ai_edge_litert`, then `tflite_runtime`) or the model fails to load,
+the scanner is marked unavailable; `GET /api/health` and the sensor pipeline
+continue to work, and `POST /api/scan` returns 503.
+
+### GET /api/health
+Unchanged (no scan fields added).
+

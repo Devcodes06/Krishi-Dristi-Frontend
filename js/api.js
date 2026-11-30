@@ -83,6 +83,31 @@
     return await fetchJSON(url);
   }
 
+  /* ---------- leaf-disease scan ---------- */
+  async function scan(imageFile) {
+    const formData = new FormData();
+    formData.append("image", imageFile);
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), C.TIMEOUT_MS);
+    const headers = {};
+    const t = token();
+    if (t) headers["Authorization"] = "Bearer " + t;
+    try {
+      const res = await fetch(C.API_BASE + "/api/scan", {
+        method: "POST", headers, body: formData, signal: ctrl.signal
+      });
+      if (res.status === 401) {
+        clearToken();
+        showLogin(true);
+        throw new Error("401");
+      }
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return await res.json();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   /* ---------- normalize contract payload to legacy state shape ---------- */
   function normalize(sd) {
     const num = v => Number(v);
@@ -168,6 +193,7 @@
     configGet,
     configPut,
     history,
+    scan,
     token,
     showLogin,
     normalize
