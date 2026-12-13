@@ -78,7 +78,7 @@
     if (name) name.textContent = "—";
     const conf = $("vd-conf");
     if (conf) conf.textContent = "0.0";
-    if (modelTag) modelTag.textContent = "demo";
+    if (modelTag) modelTag.textContent = "Scan failed";
     bus.emit("scan", "error");
   }
 
@@ -227,12 +227,6 @@
       });
     }
     if (btn) btn.addEventListener("click", attemptScan);
-    if (modelTag) modelTag.textContent = "demo";
-
-    // Reflect live/demo mode from the shared bus.
-    bus.on("mode", () => {
-      // nothing to do here; scan result drives its own panel
-    });
   }
 
   KRISHI.scan = { init, attemptScan, handleFile, SUPPORTED_CROPS };

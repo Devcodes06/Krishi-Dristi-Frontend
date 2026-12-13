@@ -111,17 +111,25 @@
     notice.textContent = message + " View field settings →";
   }
 
+  function readLocation(precise) {
+    return new Promise((resolve, reject) => {
+      navigator.geolocation.getCurrentPosition(resolve, reject, {
+        enableHighAccuracy: precise, timeout: precise ? 8000 : 7000,
+        maximumAge: precise ? 0 : 120000
+      });
+    });
+  }
+
   function getPosition() {
     if (!positionRequest) {
-      positionRequest = new Promise((resolve, reject) => {
-        navigator.geolocation.getCurrentPosition(resolve, reject, {
-          enableHighAccuracy: true, timeout: 15000, maximumAge: 0
-        });
+      positionRequest = readLocation(true).catch(error => {
+        if (error.code !== 2 && error.code !== 3) throw error;
+        return readLocation(false);
       }).then(position => {
         if (KRISHI.api.token()) KRISHI.bus.emit("weather-position", position.coords);
         return position;
       }, error => {
-        KRISHI.bus.emit("weather-location-error", locationError(error));
+        KRISHI.bus.emit("weather-location-error", error);
         throw error;
       }).finally(() => { positionRequest = null; });
     }
@@ -130,7 +138,7 @@
 
   function locationError(error) {
     if (error.code === 1) return "Location blocked. Allow location in site settings and enable device location, then retry.";
-    if (error.code === 3) return "Location timed out. Retry near a window or outdoors.";
+    if (error.code === 3) return "GPS timed out. Check device location settings or use the saved station district.";
     return "Location unavailable. Check your device’s location settings and try again.";
   }
 
@@ -138,6 +146,7 @@
     loginLocationPending = false;
     loginFix = null;
     if (!navigator.geolocation || !window.isSecureContext) {
+      KRISHI.bus.emit("weather-location-error", {});
       locationStatus("Location requires a browser with location support on HTTPS or localhost.");
       return;
     }
@@ -146,7 +155,7 @@
       const position = await getPosition();
       if (locating || !KRISHI.api.token()) return;
       loginFix = position;
-      locationStatus("Location ready.");
+      locationStatus("Location ready. Select Suggest from GPS to fill your district.");
     } catch (error) {
       if (!locating) locationStatus(locationError(error));
     }

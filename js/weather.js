@@ -11,6 +11,35 @@
       (ICONS[name] || ICONS.sun) + "</svg>";
   }
 
+  // Rounded reference points from krishi_model/config/climate_normals_nasa.json.
+  const stationPoints = {
+    "Bardhaman": [23.23, 87.86],
+    "Alipurduar": [26.49, 89.53],
+    "Bankura": [23.23, 87.07],
+    "Birbhum": [23.91, 87.52],
+    "Cooch Behar": [26.32, 89.45],
+    "Dakshin Dinajpur": [25.22, 88.77],
+    "Darjeeling": [27.04, 88.27],
+    "Hooghly": [22.9, 88.4],
+    "Howrah": [22.6, 88.26],
+    "Jalpaiguri": [26.54, 88.72],
+    "Jhargram": [22.45, 86.98],
+    "Kalimpong": [27.07, 88.47],
+    "Kolkata": [22.57, 88.36],
+    "Malda": [25.01, 88.14],
+    "Murshidabad": [24.1, 88.27],
+    "Nadia": [23.4, 88.5],
+    "North 24 Parganas": [22.72, 88.48],
+    "Paschim Medinipur (West Medinipur)": [22.43, 87.32],
+    "Purba Medinipur (East Medinipur)": [22.3, 87.93],
+    "Purulia": [23.33, 86.37],
+    "Siliguri": [26.73, 88.4],
+    "South 24 Parganas": [22.14, 88.54],
+    "Uttar Dinajpur (North Dinajpur)": [25.62, 88.12],
+  };
+  let stationFallback = false;
+  let sourceLabel = "Device location";
+
   const dailyFields = [
     "weather_code", "temperature_2m_max", "temperature_2m_min",
     "rain_sum", "showers_sum", "relative_humidity_2m_mean"
@@ -61,7 +90,7 @@
     });
     document.getElementById("wx-strip").replaceChildren(cards);
     document.getElementById("wx-status").textContent =
-      "Current estimate · " + current.time.slice(11) + " " + timezone + " · " +
+      sourceLabel + " · Current estimate · " + current.time.slice(11) + " " + timezone + " · " +
       current.temperature_2m + "°C · " + current.relative_humidity_2m + "% RH · " +
       rainfall(current.rain, current.showers) + " mm rain in the last " + current.interval / 60 + " min";
   }
@@ -109,14 +138,40 @@
       refresh.disabled = true;
       KRISHI.bus.emit("weather-refresh");
     });
-    KRISHI.bus.on("weather-location-error", clearWeather);
-    KRISHI.bus.on("weather-position", ({ latitude, longitude }) => {
+    function requestForecast(latitude, longitude, label) {
       const query = new URLSearchParams({
         latitude: latitude.toFixed(2), longitude: longitude.toFixed(2),
         current: currentFields.join(","), daily: dailyFields.join(","),
         timezone: "auto", forecast_days: "6"
       });
+      if (label !== sourceLabel) clearWeather("Updating weather location…");
+      sourceLabel = label;
       load("https://api.open-meteo.com/v1/forecast?" + query);
+    }
+
+    let fallbackDistrict;
+    function stationWeather() {
+      if (!stationFallback || !KRISHI.api.token()) return;
+      const district = KRISHI.state.stationConfig?.district?.trim();
+      if (!district || district === fallbackDistrict) return;
+      fallbackDistrict = district;
+      const point = stationPoints[district];
+      if (!point) return clearWeather("Weather unavailable for this station. Retry location.");
+      const name = district === "Bardhaman" ? "Purba Bardhaman" : district;
+      requestForecast(point[0], point[1], "Station area · " + name);
+    }
+
+    KRISHI.bus.on("weather-location-error", error => {
+      stationFallback = error.code !== 1;
+      fallbackDistrict = null;
+      clearWeather(stationFallback ? "Waiting for the saved station district…" :
+        "Location blocked. Allow location in site settings and refresh weather.");
+      stationWeather();
+    });
+    KRISHI.bus.on("data", stationWeather);
+    KRISHI.bus.on("weather-position", ({ latitude, longitude }) => {
+      stationFallback = false;
+      requestForecast(latitude, longitude, "Device location");
     });
     function refreshIfDue() {
       if (lastUrl && !document.hidden && KRISHI.api.token()) load(lastUrl);

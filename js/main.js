@@ -5,12 +5,21 @@
    ============================================================ */
 (function () {
   function boot() {
-    /* 1 · motion substrate */
-    KRISHI.motion.initLenis();
-    KRISHI.motion.initReveals();
-    KRISHI.motion.initDeepTheme();
-    KRISHI.motion.initParallax();
-    KRISHI.motion.initFieldMotion();
+    // Cached or unavailable animation code must never block login or telemetry.
+    const motion = KRISHI.motion || {};
+    KRISHI.motion = motion;
+    if (typeof motion.tickNumber !== "function") {
+      motion.tickNumber = (element, value, decimals = 1) => {
+        if (element) element.textContent = Number(value).toFixed(decimals);
+      };
+    }
+    for (const name of ["initLenis", "initReveals", "initDeepTheme", "initParallax", "initFieldMotion"]) {
+      try {
+        motion[name]?.();
+      } catch (error) {
+        console.warn("Skipped animation", name, error.name);
+      }
+    }
 
     /* 2 · UI modules (ticker self-builds via its own IIFE) */
     KRISHI.scan.init();
