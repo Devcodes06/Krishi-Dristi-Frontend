@@ -32,8 +32,6 @@
         '<span class="wx-hum">RH ' + d.humidity + "%</span>";
       wrap.appendChild(card);
     });
-    const src = document.getElementById("wx-src");
-    if (src) src.textContent = "forecast: simulated · demo key " + KRISHI.CONFIG.KEYS.weather.slice(0, 18) + "…";
   }
 
   KRISHI.weather = { init };

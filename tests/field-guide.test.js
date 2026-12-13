@@ -23,8 +23,8 @@ test("West Bengal locations and model spellings", () => {
   assert.equal(at(25, 88.14).district, "Malda");
 });
 
-test("split districts require manual selection", () => {
-  assert.deepEqual(at(23.2324, 87.8615), {name: "Purba Bardhaman", district: null});
+test("only Purba Bardhaman uses the model’s Bardhaman alias", () => {
+  assert.deepEqual(at(23.2324, 87.8615), {name: "Purba Bardhaman", district: " Bardhaman"});
   assert.deepEqual(at(23.68, 86.98), {name: "Paschim Bardhaman", district: null});
 });
 

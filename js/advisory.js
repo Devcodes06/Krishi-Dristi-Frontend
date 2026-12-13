@@ -10,6 +10,11 @@
   const chips = [];
   let soilType = C.DEFAULT_SOIL;
   let dirty = false;
+  let suggestSeasonOnLoad = true;
+
+  function districtLabel(value) {
+    return value.trim() === "Bardhaman" ? "Purba Bardhaman" : value.trim();
+  }
   let saving = false;
   let locating = false;
   let loginLocationPending = true;
@@ -18,7 +23,7 @@
 
   function populateSelect(select, values) {
     select.add(new Option("Choose…", ""));
-    values.forEach(value => select.add(new Option(value.trim(), value)));
+    values.forEach(value => select.add(new Option(values === C.DISTRICTS ? districtLabel(value) : value.trim(), value)));
   }
 
   function chooseSoil(value) {
@@ -58,6 +63,15 @@
     district.value = districtOption || "";
     $("field-season").value = config.season;
     chooseSoil(config.soil_type);
+    if (suggestSeasonOnLoad) {
+      suggestSeasonOnLoad = false;
+      const season = KRISHI.fieldGuide.season();
+      if (season !== config.season) {
+        $("field-season").value = season;
+        dirty = true;
+        $("field-settings-status").textContent = "Calendar suggests " + season + ". Confirm to update the station.";
+      }
+    }
   }
 
   async function saveFieldSettings(event) {
@@ -79,7 +93,7 @@
       $("location-notice").hidden = true;
       $("geo-status").textContent = "Use GPS at your field to check the station district and season again.";
       if (changed) S.prediction = null;
-      status.textContent = "Saved " + S.stationConfig.district.trim() + " · " + S.stationConfig.season + ".";
+      status.textContent = "Saved " + districtLabel(S.stationConfig.district) + " · " + S.stationConfig.season + ".";
       renderPrediction();
       await KRISHI.api.pollNow();
     } catch {
@@ -142,6 +156,8 @@
     let message;
     let position;
     let matched = false;
+    $("field-season").value = season;
+    dirty = true;
     try {
       // Reuse the sign-in fix once. Later attempts always request a fresh reading.
       position = loginFix && Date.now() - loginFix.timestamp < 30000
@@ -161,9 +177,7 @@
       if (match.district) {
         matched = true;
         $("field-district").value = match.district;
-        $("field-season").value = season;
-        dirty = true;
-        message = "GPS suggests " + match.district + " · " + season + ". Review and confirm to update the station.";
+        message = "GPS suggests " + districtLabel(match.district) + " · " + season + ". Review and confirm to update the station.";
       } else if (match.uncertain) {
         message = "Location accuracy is about " + Math.ceil(position.coords.accuracy) +
           " m. A district boundary is nearby. Try a more precise location or check the district manually.";
@@ -177,7 +191,7 @@
     } finally {
       locating = false;
       syncFieldSettings();
-      locationStatus(message + (matched ? "" : " Calendar suggests " + season + "."));
+      locationStatus(message + (matched ? "" : " Calendar selected " + season + "."));
     }
   }
 
@@ -253,7 +267,7 @@
       const config = S.stationConfig;
       if (S.lastError) src.textContent = "Station offline · demo mode";
       else if (config) {
-        const field = config.district.trim() + " · " + config.season;
+        const field = districtLabel(config.district) + " · " + config.season;
         src.textContent = crops.length ? "Station advice · " + field : "Waiting for advice · " + field;
       } else src.textContent = "Waiting for station advice…";
     }

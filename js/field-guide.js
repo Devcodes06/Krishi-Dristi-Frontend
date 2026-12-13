@@ -1,6 +1,8 @@
 /* District suggestions stay on this device. See maps/README.md for coverage. */
 (function () {
   const aliases = {
+    // MODEL_CARD.md documents the Purba prior and the legacy input's leading space.
+    "Purba Bardhaman": " Bardhaman",
     "Medinipur West": "Paschim Medinipur (West Medinipur)",
     "Medinipur East": "Purba Medinipur (East Medinipur)",
     "Maldah": "Malda",
