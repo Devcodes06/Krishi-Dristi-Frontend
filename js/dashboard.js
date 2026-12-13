@@ -49,6 +49,8 @@
       const valEl = document.getElementById(c.val);
       const meter = document.getElementById(c.meter);
       KRISHI.motion.tickNumber(valEl, v, c.dec);
+      const label = document.querySelector('[data-reading="' + c.val + '"] b');
+      if (label) label.textContent = Number(v).toFixed(c.dec);
       if (meter) meter.style.width = pct(v, c.min, c.max) + "%";
       deltaClass(document.getElementById(c.delta), v - (prev[c.val] ?? v));
       prev[c.val] = v;

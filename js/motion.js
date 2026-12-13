@@ -26,7 +26,7 @@
   /* ---- scroll reveals (floor, not feature) ---- */
   function initReveals() {
     if (!gsapOK || RM || !window.ScrollTrigger) return;
-    gsap.utils.toArray("[data-reveal]").forEach(el => {
+    gsap.utils.toArray("[data-reveal]:not(.root-stage)").forEach(el => {
       gsap.from(el, {
         y: 34,
         autoAlpha: 0,
@@ -86,6 +86,70 @@
     });
   }
 
+  function initFieldMotion() {
+    const ticker = document.querySelector(".ticker");
+    const toggle = ticker.querySelector(".ticker-toggle");
+    toggle.addEventListener("click", () => {
+      const paused = ticker.classList.toggle("is-paused");
+      toggle.setAttribute("aria-label", paused ? "Resume scrolling readings" : "Pause scrolling readings");
+    });
+    if (!gsapOK || !window.ScrollTrigger) return;
+
+    const links = document.querySelectorAll(".masthead__nav a");
+    links.forEach(link => {
+      ScrollTrigger.create({
+        trigger: link.hash, start: "top 38%", end: "bottom 38%",
+        onToggle: ({ isActive }) => {
+          if (isActive) link.setAttribute("aria-current", "location");
+          else link.removeAttribute("aria-current");
+        }
+      });
+    });
+    if (RM) return;
+    gsap.to(".page-depth", {
+      scaleX: 1, ease: "none",
+      scrollTrigger: { start: 0, end: "max", scrub: true }
+    });
+
+    // Wait for the signed-in view so the canopy opens in sight.
+    let opened = false;
+    KRISHI.bus.on("data", () => {
+      if (opened) return;
+      opened = true;
+      ScrollTrigger.refresh();
+      if (window.scrollY > window.innerHeight) return;
+      gsap.timeline({ defaults: { ease: "power3.out" } })
+        .from(".canopy-frame", { clipPath: "inset(0 0 65% 0)", duration: .9 })
+        .from(".sprig .stem", { strokeDasharray: 1, strokeDashoffset: 1, duration: .85 }, .08)
+        .from(".sprig .leaf", { scale: 0, stagger: .09, duration: .42 }, .48);
+    });
+
+    const roots = document.querySelector(".root-stage__imgwrap");
+    const sweep = roots.querySelector(".root-sweep");
+    const journey = gsap.timeline({
+      scrollTrigger: { trigger: roots, start: "top 82%", end: "bottom 63%", scrub: .25 }
+    });
+    journey.fromTo(sweep, { yPercent: -100, y: 0 }, { yPercent: 0, duration: 1, ease: "none" }, 0)
+      .to(sweep, { opacity: 0, duration: .08 }, .92);
+    roots.querySelectorAll(".root-pin").forEach((pin, i) => {
+      journey.from(pin, { autoAlpha: 0, y: 9, duration: .12 }, [.22, .3, .60, .68][i]);
+    });
+
+    // Weather cards arrive asynchronously, sometimes after the first scroll.
+    const strip = document.getElementById("wx-strip");
+    let forecastShown = false;
+    const observer = new IntersectionObserver(entries => {
+      if (!entries[0].isIntersecting || !strip.children.length) return;
+      gsap.from(strip.children, { y: 15, opacity: .4, stagger: .055, duration: .4, ease: "power2.out" });
+      forecastShown = true;
+      observer.disconnect();
+    });
+    KRISHI.bus.on("forecast", () => {
+      ScrollTrigger.refresh();
+      if (!forecastShown) observer.observe(strip);
+    });
+  }
+
   /* ---- animated number ticker (shared) ---- */
   const proxies = new WeakMap();
   function tickNumber(el, target, dec) {
@@ -107,5 +171,5 @@
     });
   }
 
-  KRISHI.motion = { initLenis, initReveals, initDeepTheme, initParallax, tickNumber };
+  KRISHI.motion = { initLenis, initReveals, initDeepTheme, initParallax, initFieldMotion, tickNumber };
 })();

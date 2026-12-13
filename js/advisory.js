@@ -146,7 +146,7 @@
       const position = await getPosition();
       if (locating || !KRISHI.api.token()) return;
       loginFix = position;
-      locationStatus("Location ready. Select Suggest from GPS to fill your district and season.");
+      locationStatus("Location ready.");
     } catch (error) {
       if (!locating) locationStatus(locationError(error));
     }
@@ -207,12 +207,22 @@
     const crops = P?.top_crops || [];
     const rowsWrap = $("crop-rows");
     if (!rowsWrap) return;
-    rowsWrap.innerHTML = "";
+    const previous = new Map(Array.from(rowsWrap.children, row => [row.dataset.crop, row]));
+    const order = [];
 
     crops.forEach((c, i) => {
       const meta = C.CROPS[c.crop] || {};
       const confPct = Math.round(c.confidence * 100);
+      const existing = previous.get(c.crop);
+      if (existing) {
+        existing.querySelector(".crop-row__rank").textContent = "0" + (i + 1);
+        existing.querySelector(".bar > span").style.width = confPct + "%";
+        existing.querySelector(".crop-row__pct b").textContent = confPct.toFixed(1) + "%";
+        order.push(existing);
+        return;
+      }
       const row = document.createElement("article");
+      row.dataset.crop = c.crop;
       row.className = "crop-row";
       row.innerHTML =
         '<span class="crop-row__rank">0' + (i + 1) + "</span>" +
@@ -223,8 +233,11 @@
         '<p class="crop-row__meta"><strong>' + (meta.season || "seasonal") +
         "</strong> · water: " + (meta.water || "—") + "</p>" +
         '<p class="crop-row__tip">' + (meta.tip || C.GENERIC_TIP) + "</p>";
-      rowsWrap.appendChild(row);
+      order.push(row);
     });
+    if (order.length !== rowsWrap.children.length || order.some((row, i) => row !== rowsWrap.children[i])) {
+      rowsWrap.replaceChildren(...order);
+    }
 
     // First warning (if any) as a small muted mono line under the crop list.
     const warningsBox = $("api-warnings");
@@ -248,13 +261,6 @@
       else if (s === "degraded") statusBox.classList.add("sev-warn");
       else if (s === "stale") statusBox.classList.add("sev-warn");
       else if (s === "warming_up") statusBox.classList.add("sev-info");
-    }
-
-    if (window.gsap && !KRISHI.util.reducedMotion()) {
-      document.querySelectorAll(".crop-row__conf .bar > span").forEach(span => {
-        gsap.fromTo(span, { scaleX: 0 },
-          { scaleX: 1, duration: 0.8, ease: "power3.out", transformOrigin: "left center", overwrite: true });
-      });
     }
 
     const yieldKgHa = crops[0]?.expected_yield_kg_ha;

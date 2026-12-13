@@ -462,3 +462,134 @@ footer {
   .foot-grid { grid-template-columns: 1fr; }
 }
 
+
+/* Canopy to roots */
+.page-depth {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.theme-deep .page-depth { background: var(--deep-muted); }
+.masthead__nav a { position: relative; }
+.masthead__nav a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -6px;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .22s ease-out;
+}
+.masthead__nav a:is(:hover, :focus-visible, [aria-current])::after { transform: scaleX(1); }
+.masthead__nav a[aria-current] { opacity: 1; }
+.hero__title em { position: relative; display: inline-block; }
+.sprig {
+  position: absolute;
+  max-width: none;
+  width: 1.95em;
+  left: -.05em;
+  bottom: -.16em;
+  fill: var(--accent);
+  pointer-events: none;
+}
+.sprig .stem { stroke: var(--accent); stroke-width: 2; fill: none; stroke-linecap: round; }
+.sprig .leaf { transform-box: fill-box; transform-origin: bottom left; }
+.sprig .leaf:nth-child(2), .sprig .leaf:nth-child(4) { transform-origin: bottom right; }
+.canopy-frame { overflow: hidden; }
+.canopy-frame img { display: block; }
+#location-notice {
+  min-height: 0;
+  width: fit-content;
+  margin-bottom: 16px;
+  color: var(--accent-deep);
+  text-underline-offset: 4px;
+}
+.root-sweep, .root-readings { position: absolute; inset: 0; pointer-events: none; }
+.root-sweep {
+  transform: translateY(-101%);
+  background: linear-gradient(transparent 83%, rgba(177,231,141,.22));
+  border-bottom: 2px solid #c2f5a1;
+}
+.root-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: .55em;
+  font: 12px var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: #c2f5a1;
+  background: rgba(15,31,19,.92);
+  padding: 5px 8px;
+  border: 1px solid #a9cda0;
+}
+.root-pin b { color: var(--deep-text); }
+.root-pin::before {
+  content: "";
+  position: absolute;
+  height: 14px;
+  border-left: 1px solid #c2f5a1;
+  left: 50%;
+  top: 100%;
+}
+.root-pin::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: #c2f5a1;
+  border-radius: 50%;
+  left: calc(50% - 3px);
+  top: calc(100% + 12px);
+}
+.root-pin:nth-child(1) { left: 30%; top: calc(30% - 28px); }
+.root-pin:nth-child(2) { left: 69%; top: calc(36% - 28px); }
+.root-pin:nth-child(3) { left: 35%; top: calc(68% - 28px); }
+.root-pin:nth-child(4) { left: 66%; top: calc(74% - 28px); }
+.ticker-toggle {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 0 auto;
+  width: 46px;
+  background: var(--paper-soft);
+  border: 0;
+  border-left: 1px solid var(--line-strong);
+  cursor: pointer;
+  color: var(--ink);
+}
+.ticker-toggle::after { content: ""; display: inline-block; width: 4px; height: 12px; border-inline: 3px solid; }
+.ticker.is-paused .ticker-toggle::after { width: 0; height: 0; border: 7px solid transparent; border-left: 10px solid; }
+.ticker.is-paused .ticker__track { animation-play-state: paused; }
+.ticker-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
+body.theme-deep .sec-title em { color: #b7d8a8; }
+@media (max-width: 1080px) {
+  .masthead .status-chip { margin-left: auto; }
+  .status-note { position: absolute; }
+}
+@media (max-width: 360px) {
+  .masthead { gap: 6px; }
+  .brand__name { letter-spacing: .12em; }
+  .root-pin:nth-child(4) { left: 70%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticker-toggle { display: none; }
+  .ticker { overflow-x: auto; }
+  .ticker__track { animation: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .crop-row__conf .bar > span { transition: width .45s ease-out; }
+  .canopy-frame img { transition: scale .65s ease-out; }
+  .canopy-frame:hover img { scale: 1.03; }
+  .wx-card { transition: background-color .2s, transform .24s ease-out; }
+  .wx-card:hover { transform: translateY(-3px); }
+  .wx-card:hover .wx-icon { animation: sky-drift .65s ease-in-out; }
+  @keyframes sky-drift { 50% { transform: translate(3px, -3px) rotate(8deg); } }
+}
+@media (max-width: 430px) {
+  .root-pin { font-size: 10px; padding: 4px; }
+  .hero__title { font-size: min(12.5vw, 52px); }
+}

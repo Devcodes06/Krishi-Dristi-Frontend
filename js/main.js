@@ -10,6 +10,7 @@
     KRISHI.motion.initReveals();
     KRISHI.motion.initDeepTheme();
     KRISHI.motion.initParallax();
+    KRISHI.motion.initFieldMotion();
 
     /* 2 · UI modules (ticker self-builds via its own IIFE) */
     KRISHI.scan.init();

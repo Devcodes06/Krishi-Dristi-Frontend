@@ -188,7 +188,7 @@ body.theme-deep .ticker { background: var(--deep-panel); border-top-color: var(-
   animation: ticker-scroll 38s linear infinite;
   will-change: transform;
 }
-.ticker:hover .ticker__track { animation-play-state: paused; }
+.ticker__track:hover { animation-play-state: paused; }
 @keyframes ticker-scroll { to { transform: translateX(-50%); } }
 .ticker__item {
   font-family: var(--font-mono);

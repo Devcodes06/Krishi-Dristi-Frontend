@@ -92,6 +92,7 @@
       if (activeRequest !== controller || controller.signal.aborted) return;
       render(data);
       updatedAt = Date.now();
+      KRISHI.bus.emit("forecast");
     } catch {
       if (activeRequest === controller) clearWeather("Weather unavailable. Check your connection and refresh.");
     } finally {

@@ -60,7 +60,9 @@
     <a href="#subterranean">SUBTERRANEAN</a>
     <a href="#water">WATER</a>
     <a href="#verdict">VERDICT</a>
+    <a href="#weather">WEATHER</a>
   </nav>
+  <span class="page-depth" aria-hidden="true"></span>
   <div class="status-chip mode-boot" id="status-chip">
     <span class="dot"></span><span class="txt">BOOT</span>
   </div>
@@ -74,7 +76,13 @@
     <div class="hero__left">
       <a href="#verdict" id="location-notice" class="geo-status" role="status" hidden></a>
       <p class="mono hero__kicker" data-reveal>For farmers · for first-generation growers</p>
-      <h1 class="hero__title" data-reveal>Your crops<br>grow with <em>us</em>.</h1>
+      <h1 class="hero__title" data-reveal>Your crops<br>grow with <em>us.<svg class="sprig" aria-hidden="true" viewBox="0 0 204 74">
+          <path class="stem" pathLength="1" d="M3 68 Q62 55 120 60 Q168 65 193 14"/>
+          <path class="leaf" d="M151 56 Q154 37 137 27 Q134 45 151 56Z"/>
+          <path class="leaf" d="M163 49 Q178 37 202 43 Q185 56 163 49Z"/>
+          <path class="leaf" d="M178 35 Q165 26 173 6 Q184 17 178 35Z"/>
+          <path class="leaf" d="M188 23 Q189 8 204 1 Q203 17 188 23Z"/>
+        </svg></em></h1>
       <p class="hero__sub" data-reveal>
         Farming is guesswork only when nobody is listening. KrishiDrishti listens —
         a probe in your soil streams its nitrogen, water and warmth; a leaf photo
@@ -88,13 +96,16 @@
     </div>
 
     <figure class="hero__art" data-drift="-14">
+      <div class="canopy-frame">
       <img src="assets/hero-trees.jpg" alt="Tipuana tree canopy reaching into the sky" loading="eager">
+      </div>
     </figure>
   </section>
 
   <!-- ================= TICKER ================= -->
-  <div class="ticker" aria-hidden="true">
-    <div class="ticker__track" id="ticker-track"><!-- built by ticker.js --></div>
+  <div class="ticker">
+    <button class="ticker-toggle" type="button" aria-label="Pause scrolling readings"></button>
+    <div class="ticker__track" id="ticker-track" aria-hidden="true"><!-- built by ticker.js --></div>
   </div>
 
   <!-- ================= 01 SCAN ================= -->
@@ -214,16 +225,23 @@
 
     <div class="sub-grid">
       <figure class="root-stage" data-reveal>
-        <p class="mono root-stage__tag">ROOT-ZONE PROBE · 15 &amp; 45 CM</p>
+        <p class="mono root-stage__tag">ROOT ZONE · SOIL READINGS</p>
         <div class="root-stage__imgwrap">
           <img src="assets/root-xray.jpg" alt="Root system threaded through dark soil, seen in cross-section">
           <span class="root-glow" id="glow-n" style="left:30%;top:30%;"></span>
           <span class="root-glow" id="glow-p" style="left:69%;top:36%;"></span>
           <span class="root-glow" id="glow-k" style="left:35%;top:68%;"></span>
           <span class="root-glow" id="glow-w" style="left:66%;top:74%;"></span>
+          <div class="root-sweep" aria-hidden="true"></div>
+          <div class="root-readings" aria-hidden="true">
+            <span class="root-pin" data-reading="rd-n">N <b>––</b></span>
+            <span class="root-pin" data-reading="rd-p">P <b>––</b></span>
+            <span class="root-pin" data-reading="rd-k">K <b>––</b></span>
+            <span class="root-pin" data-reading="rd-m">H₂O <b>––</b></span>
+          </div>
         </div>
         <figcaption class="mono root-stage__tag" style="margin-top:10px;">
-          N · P · K · MOISTURE · LIVE
+          N · P · K in ppm &nbsp; / &nbsp; Moisture in %
         </figcaption>
       </figure>
 
