@@ -81,7 +81,6 @@
     P.top_crops.forEach((c, i) => {
       const meta = C.CROPS[c.crop] || {};
       const confPct = Math.round(c.confidence * 100);
-      const yieldT = P.expected_yield_kg_ha != null ? P.expected_yield_kg_ha / 1000 : null;
       const row = document.createElement("article");
       row.className = "crop-row";
       row.innerHTML =
@@ -127,6 +126,8 @@
       });
     }
 
+    const yieldKgHa = P.top_crops[0].expected_yield_kg_ha;
+    const yieldT = Number.isFinite(yieldKgHa) ? yieldKgHa / 1000 : null;
     const el = $("yield-num");
     if (el) KRISHI.motion.tickNumber(el, yieldT != null ? yieldT : 0, 2);
     const bar = $("yield-bar-fill");

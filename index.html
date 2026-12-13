@@ -130,6 +130,7 @@
 
         <div class="scan-foot">
           <button class="btn" id="scan-btn" type="button">RUN DIAGNOSTIC SCAN</button>
+          <button class="btn btn--ghost" id="scan-replace" type="button" hidden>CHOOSE ANOTHER PHOTO</button>
           <span class="mono" id="scan-model-tag">demo</span>
           <p class="mono" id="scan-crops" style="margin-top:6px;opacity:0.75;">Covers: Apple · Blueberry · Cherry · Corn (maize) · Grape · Orange · Peach · Pepper (bell) · Potato · Raspberry · Soybean · Squash · Strawberry · Tomato</p>
         </div>
@@ -143,8 +144,8 @@
         <h3 class="vd-name" id="vd-name">Canopy unscanned</h3>
         <p class="vd-latin" id="vd-latin">the model has not looked yet</p>
         <p class="vd-note" id="vd-note">
-          Upload a leaf photo and the sweep begins on its own — markers bloom where the
-          model fires, and the verdict types itself out here.
+          Choose a clear photo of one leaf, then run the diagnostic scan.
+          The result shows the model’s most likely matches.
         </p>
         <div class="vd-conf-row">
           <span class="mono">CONFIDENCE</span>
@@ -418,12 +419,12 @@
 <script src="js/canvas.js"></script>
 <script src="js/motion.js"></script>
 <script src="js/ticker.js"></script>
+<script src="js/api.js"></script>
 <script src="js/scan.js"></script>
 <script src="js/dashboard.js"></script>
 <script src="js/water.js"></script>
 <script src="js/advisory.js"></script>
 <script src="js/weather.js"></script>
-<script src="js/api.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

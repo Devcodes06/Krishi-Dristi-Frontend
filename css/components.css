@@ -19,6 +19,7 @@
 .btn:hover { background: var(--accent-deep); }
 .btn:active { transform: translateY(1px); }
 .btn:disabled { opacity: .55; cursor: wait; }
+.btn[hidden] { display: none; }
 body.theme-deep .btn { color: var(--deep-text); }
 
 .btn--ghost {

@@ -21,10 +21,10 @@
     "Strawberry", "Tomato"
   ];
 
-  const scanImg = $("scan-img");
   const wrap = $("scan-img-wrap");
   const statusEl = $("scan-status");
   const btn = $("scan-btn");
+  const replaceBtn = $("scan-replace");
   const modelTag = $("scan-model-tag");
 
   function setStatus(t) { if (statusEl) statusEl.textContent = t; }
@@ -61,6 +61,12 @@
 
   function showScanError(status) {
     setStatus("SCAN ERROR");
+    scanning = false;
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = "RETRY SCAN";
+    }
+    if (replaceBtn) replaceBtn.disabled = false;
     const msg = humanError(status);
     const note = $("vd-note");
     if (note) note.textContent = msg;
@@ -96,6 +102,7 @@
     setStatus(status === "uncertain" ? "SWEEP UNCERTAIN" : "SWEEP COMPLETE");
     scanning = false;
     if (btn) { btn.disabled = false; btn.textContent = "RESCAN CANOPY"; }
+    if (replaceBtn) replaceBtn.disabled = false;
 
     const panel = $("verdict-panel");
     if (panel) panel.classList.remove("is-pending");
@@ -109,12 +116,13 @@
 
     const sev = $("vd-sev");
     if (sev) {
-      sev.textContent = first && first.healthy ? "HEALTHY" : "DISEASED";
-      sev.className = "chip " + (first && first.healthy ? "sev-ok" : "sev-warn");
+      const healthy = status !== "uncertain" && first && first.healthy;
+      sev.textContent = status === "uncertain" ? "UNSURE" : healthy ? "HEALTHY" : "DISEASED";
+      sev.className = "chip " + (healthy ? "sev-ok" : "sev-warn");
     }
 
     const confEl = $("vd-conf");
-    if (confEl && first) confEl.textContent = Math.round(first.confidence * 100) + "%";
+    if (confEl && first) confEl.textContent = Math.round(first.confidence * 100);
 
     // Other two candidates.
     const latin = $("vd-latin");
@@ -143,6 +151,7 @@
   function runLiveScan(blob) {
     scanning = true;
     if (btn) { btn.disabled = true; btn.textContent = "SCANNING…"; }
+    if (replaceBtn) replaceBtn.disabled = true;
     const panel = $("verdict-panel");
     if (panel) panel.classList.add("is-pending");
     [ "vd-name", "vd-latin", "vd-note" ].forEach(id => { const e = $(id); if (e) e.textContent = ""; });
@@ -167,9 +176,12 @@
       setStatus("PREPARING IMAGE…");
       const blob = await resizeToJpegBlob(file);
       const img = $("scan-img");
+      const oldPreview = img.src;
       img.onload = () => {
+        if (oldPreview.startsWith("blob:")) URL.revokeObjectURL(oldPreview);
         if ($("upload-block")) { $("upload-block").hidden = true; $("upload-block").style.display = "none"; }
         if (wrap) { wrap.hidden = false; wrap.style.display = "block"; }
+        if (replaceBtn) replaceBtn.hidden = false;
         setStatus("SPECIMEN LOADED — SWEEP READY");
       };
       img.src = URL.createObjectURL(blob);
@@ -206,6 +218,12 @@
       block.addEventListener("click", () => file.click());
       file.addEventListener("change", function () {
         handleFile(this.files && this.files[0]);
+      });
+    }
+    if (replaceBtn && file) {
+      replaceBtn.addEventListener("click", () => {
+        file.value = "";
+        file.click();
       });
     }
     if (btn) btn.addEventListener("click", attemptScan);

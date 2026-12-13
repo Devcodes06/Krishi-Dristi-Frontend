@@ -59,7 +59,7 @@
             document.getElementById("login-user").value,
             document.getElementById("login-pass").value
           );
-          showLogin(false);
+          KRISHI.api.showLogin(false);
           KRISHI.api.startPolling();
         } catch (e) {
           if (errEl) errEl.textContent = "Invalid credentials";
@@ -81,7 +81,7 @@
     if (KRISHI.api.token() && apiConfigured) {
       KRISHI.api.startPolling();
     } else {
-      showLogin(true);
+      KRISHI.api.showLogin(true);
     }
 
     /* 7 · footer clock */
