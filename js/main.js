@@ -24,14 +24,15 @@
     function paintChip(mode) {
       if (chip) {
         chip.classList.remove("mode-boot", "mode-live", "mode-demo");
-        chip.classList.add("mode-" + mode);
+        chip.classList.add(mode === "mock" ? "mode-demo" : "mode-" + mode);
         const txt = chip.querySelector(".txt");
         if (txt) txt.textContent = mode.toUpperCase();
       }
       const note = document.getElementById("status-note");
       if (note) {
         note.textContent =
-          mode === "live" ? "station stream · streaming" :
+          mode === "live" ? "station connected" :
+          mode === "mock" ? "Simulated sensors · station model" :
           mode === "demo" ? "backend unreachable · onboard simulation running" :
                             "waiting for station credentials…";
       }

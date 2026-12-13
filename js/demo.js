@@ -76,9 +76,10 @@
     return {
       top_crops: ranked.map((r, i) => ({
         crop: r.crop,
-        probability: Math.round(probs[i] * 10) / 10
+        confidence: probs[i] / 100,
+        expected_yield_kg_ha: i === 0 ? Math.round(expected_yield * 1000) : null
       })),
-      expected_yield: Math.round(expected_yield * 100) / 100
+      method: "demo"
     };
   }
 

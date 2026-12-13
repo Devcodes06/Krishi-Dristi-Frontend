@@ -9,6 +9,7 @@
 
   const LOGIN_KEY = "krishi_token";
   let configRevision = 0;
+  let pollingTimer;
 
   function token() {
     try { return sessionStorage.getItem(LOGIN_KEY); } catch (e) { return null; }
@@ -138,8 +139,9 @@
   }
 
   function applyLive(data) {
-    const wasLive = S.mode === "live";
-    S.mode = data.status === "warming_up" ? "demo" : "live";
+    const reconnecting = S.mode !== "live";
+    if (S.mode === "demo") S.history = [];
+    S.mode = "live";
     S.failures = 0;
     S.sensor = normalize(data.sensor);
     S.prediction = data.prediction;
@@ -150,24 +152,27 @@
     S.lastUpdate = data.timestamp ? data.timestamp * 1000 : Date.now();
     S.lastError = null;
     bus.emit("data", "live");
-    if (!wasLive) bus.emit("mode", "live");
+    if (reconnecting) {
+      bus.emit("mode", "live");
+      fetchJSON(C.API_BASE + "/api/health", { auth: false }).then(health => {
+        if (S.mode === "live" && health.sensor_mode === "mock") bus.emit("mode", "mock");
+      }).catch(() => {}); // Latest readings are still available if health is unavailable.
+    }
   }
 
   function enterDemo(err) {
     S.failures = (S.failures || 0) + 1;
     S.lastError = String(err && err.message ? err.message : err);
-    if (S.mode !== "demo") {
-      S.mode = "demo";
-      if (!S.sensor) {
-        S.sensor = KRISHI.demo.simulateSensor(null);
-        KRISHI.demo.seedHistory(S.sensor.soil.moisture);
-      }
-      if (!S.prediction) S.prediction = KRISHI.demo.cropPrediction(S.sensor);
-      bus.emit("mode", "demo");
-      bus.emit("data", "demo");
-    } else {
-      bus.emit("data", "demo");
-    }
+    const first = S.mode !== "demo";
+    S.mode = "demo";
+    S.latestStatus = "offline";
+    S.sensor = KRISHI.demo.simulateSensor(first ? null : S.sensor);
+    if (first) KRISHI.demo.seedHistory(S.sensor.soil.moisture);
+    pushHistory(S.sensor);
+    S.lastUpdate = Date.now();
+    S.prediction = KRISHI.demo.cropPrediction(S.sensor);
+    if (first) bus.emit("mode", "demo");
+    bus.emit("data", "demo");
   }
 
   async function pollNow() {
@@ -182,13 +187,13 @@
       if (!data || data.error) throw new Error(data.error || "malformed payload");
       applyLive(data);
     } catch (err) {
-      if (revision === configRevision) enterDemo(err);
+      if (token() && revision === configRevision) enterDemo(err);
     }
   }
 
   function startPolling() {
     pollNow();
-    setInterval(pollNow, C.POLL_MS);
+    if (!pollingTimer) pollingTimer = setInterval(pollNow, C.POLL_MS);
   }
 
   KRISHI.api = {
