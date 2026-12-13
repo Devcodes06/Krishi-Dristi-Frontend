@@ -375,6 +375,16 @@
 .advice-src { color: var(--ink-faint); }
 
 /* ================= WEATHER ================= */
+.wx-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.wx-controls p { flex: 1 1 300px; line-height: 1.55; }
+.wx-strip:empty { display: none; }
 .wx-strip {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
@@ -397,7 +407,7 @@
 .wx-hi { font-family: var(--font-mono); font-size: 15px; }
 .wx-hi b { font-size: 19px; }
 .wx-rain, .wx-hum { font-family: var(--font-mono); font-size: 10px; color: var(--ink-soft); letter-spacing: .1em; }
-.wx-src { margin-top: 14px; color: var(--ink-faint); }
+.wx-src { margin-top: 18px; color: var(--ink-soft); line-height: 1.6; }
 
 /* ================= FOOTER ================= */
 footer {

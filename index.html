@@ -25,7 +25,7 @@
       <span class="brand__name">KRISHIDRISHTI</span>
     </div>
     <h2 class="login-title">Sign in to the field console</h2>
-    <p class="login-sub">Enter your station credentials to stream live soil telemetry.</p>
+    <p class="login-sub">Allow location after sign-in for district suggestions and weather. Open-Meteo receives your approximate location.</p>
     <form id="login-form" novalidate>
       <div class="field">
         <label class="field-label" for="login-user">Username</label>
@@ -340,7 +340,7 @@
             <legend class="field-label">STATION FIELD SETTINGS</legend>
             <div class="geo-card">
               <button class="btn btn--ghost btn--sm" id="geo-locate" type="button">SUGGEST FROM GPS</button>
-              <p class="geo-status" id="geo-status" role="status">Use your device’s location and the date in India. Coordinates stay on this device.</p>
+              <p class="geo-status" id="geo-status" role="status">Use your device’s location and the date in India. Open-Meteo uses your approximate location for weather.</p>
             </div>
             <label class="field-label" for="field-district">DISTRICT</label>
             <select id="field-district" required></select>
@@ -378,10 +378,14 @@
   <section id="weather" class="wrap" style="padding-block: clamp(70px,10vh,140px) clamp(90px,13vh,170px);">
     <header class="sec-head" data-reveal>
       <p class="mono sec-index">06 · SKY</p>
-      <h2 class="sec-title">Weather <em>demo</em>.</h2>
+      <h2 class="sec-title">Six-day <em>forecast</em>.</h2>
     </header>
-    <p class="mono wx-src" id="wx-src">Simulated weather · Random values generated on page load</p>
-    <div class="wx-strip" id="wx-strip" data-reveal-stagger><!-- cards injected --></div>
+    <div class="wx-controls">
+      <p id="wx-status" role="status">Allow location to see local weather.</p>
+      <button class="btn btn--ghost btn--sm" id="wx-refresh" type="button">Refresh weather</button>
+    </div>
+    <div class="wx-strip" id="wx-strip"></div>
+    <p class="mono wx-src">Weather data by <a href="https://open-meteo.com/" rel="noreferrer">Open-Meteo</a> · Approximate device location · Daily rain includes showers · RH is relative humidity</p>
   </section>
 </main>
 

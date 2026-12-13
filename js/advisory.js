@@ -117,6 +117,12 @@
         navigator.geolocation.getCurrentPosition(resolve, reject, {
           enableHighAccuracy: true, timeout: 15000, maximumAge: 0
         });
+      }).then(position => {
+        if (KRISHI.api.token()) KRISHI.bus.emit("weather-position", position.coords);
+        return position;
+      }, error => {
+        KRISHI.bus.emit("weather-location-error", locationError(error));
+        throw error;
       }).finally(() => { positionRequest = null; });
     }
     return positionRequest;
@@ -135,7 +141,7 @@
       locationStatus("Location requires a browser with location support on HTTPS or localhost.");
       return;
     }
-    locationStatus("Allow location to suggest your district. Coordinates stay on this device.");
+    locationStatus("Allow location to suggest your district. Open-Meteo uses your approximate location for weather.");
     try {
       const position = await getPosition();
       if (locating || !KRISHI.api.token()) return;
@@ -282,6 +288,9 @@
     form.addEventListener("submit", saveFieldSettings);
     $("geo-locate").addEventListener("click", requestLocation);
     renderPrediction();
+    KRISHI.bus.on("weather-refresh", () => {
+      if (KRISHI.api.token()) getPosition().catch(() => {}); // Error already reported on the bus.
+    });
     KRISHI.bus.on("auth", prepareLocation);
     KRISHI.bus.on("data", mode => {
       if (loginLocationPending && mode === "live") prepareLocation();

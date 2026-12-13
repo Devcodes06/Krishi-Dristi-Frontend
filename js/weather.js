@@ -1,8 +1,3 @@
-/* ============================================================
-   weather.js — 6-day forecast strip. Demo stub shaped like a
-   real forecast payload; swap in an endpoint + key later
-   (CONFIG.KEYS.weather).
-   ============================================================ */
 (function () {
   const ICONS = {
     sun:   '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/>',
@@ -16,22 +11,117 @@
       (ICONS[name] || ICONS.sun) + "</svg>";
   }
 
-  function init() {
-    const wrap = document.getElementById("wx-strip");
-    if (!wrap) return;
-    const days = KRISHI.demo.forecast();
-    wrap.innerHTML = "";
-    days.forEach(function (d) {
+  const dailyFields = [
+    "weather_code", "temperature_2m_max", "temperature_2m_min",
+    "rain_sum", "showers_sum", "relative_humidity_2m_mean"
+  ];
+  const currentFields = ["temperature_2m", "relative_humidity_2m", "rain", "showers"];
+  const refreshMs = 15 * 60 * 1000;
+  let activeRequest;
+  let lastUrl;
+  let updatedAt = 0;
+
+  function iconFor(code) {
+    if (code >= 95) return "storm";
+    if (code >= 51 && (code < 70 || code >= 80 && code <= 82)) return "rain";
+    return code <= 1 ? "sun" : "cloud";
+  }
+
+  function rainfall(rain, showers) {
+    const total = rain + showers;
+    return total > 0 && total < 0.1 ? "<0.1" : String(Math.round(total * 10) / 10);
+  }
+
+  function render({ current, daily, timezone }) {
+    if (!currentFields.every(key => Number.isFinite(current[key])) ||
+        !Number.isFinite(current.interval) || !/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(current.time) ||
+        daily.time.length !== 6 || daily.time[0] !== current.time.slice(0, 10)) {
+      throw new Error("Incomplete forecast");
+    }
+    const cards = document.createDocumentFragment();
+    const dateLabel = new Intl.DateTimeFormat("en-GB", {
+      weekday: "short", day: "numeric", month: "short", timeZone: "UTC"
+    });
+    daily.time.forEach((date, i) => {
+      if (!dailyFields.every(key => Number.isFinite(daily[key][i]))) throw new Error("Missing daily value");
       const card = document.createElement("div");
       card.className = "wx-card";
-      card.innerHTML =
-        '<span class="wx-day">' + d.day + "</span>" +
-        iconSvg(d.icon) +
-        '<span class="wx-hi"><b>' + d.hi + "°</b> / " + d.lo + "°</span>" +
-        '<span class="wx-rain">RAIN ' + d.rain_mm + "MM</span>" +
-        '<span class="wx-hum">RH ' + d.humidity + "%</span>";
-      wrap.appendChild(card);
+      function line(name, text) {
+        const span = document.createElement("span");
+        span.className = name;
+        span.textContent = text;
+        card.appendChild(span);
+      }
+      line("wx-day", dateLabel.format(new Date(date + "T00:00:00Z")));
+      card.insertAdjacentHTML("beforeend", iconSvg(iconFor(daily.weather_code[i])));
+      line("wx-hi", Math.round(daily.temperature_2m_max[i]) + "° / " + Math.round(daily.temperature_2m_min[i]) + "°C");
+      line("wx-rain", "RAIN " + rainfall(daily.rain_sum[i], daily.showers_sum[i]) + " mm");
+      line("wx-hum", "AVG RH " + Math.round(daily.relative_humidity_2m_mean[i]) + "%");
+      cards.appendChild(card);
     });
+    document.getElementById("wx-strip").replaceChildren(cards);
+    document.getElementById("wx-status").textContent =
+      "Current estimate · " + current.time.slice(11) + " " + timezone + " · " +
+      current.temperature_2m + "°C · " + current.relative_humidity_2m + "% RH · " +
+      rainfall(current.rain, current.showers) + " mm rain in the last " + current.interval / 60 + " min";
+  }
+
+  function clearWeather(message) {
+    activeRequest?.abort();
+    activeRequest = null;
+    lastUrl = null;
+    updatedAt = 0;
+    document.getElementById("wx-strip").replaceChildren();
+    document.getElementById("wx-status").textContent = message;
+    document.getElementById("wx-refresh").disabled = false;
+  }
+
+  async function load(url) {
+    if (lastUrl === url && (activeRequest || Date.now() - updatedAt < refreshMs)) return;
+    clearWeather("Fetching local weather…");
+    lastUrl = url;
+    const controller = new AbortController();
+    activeRequest = controller;
+    const timer = setTimeout(() => controller.abort(), 12000);
+    try {
+      const response = await fetch(url, {
+        signal: controller.signal, credentials: "omit", referrerPolicy: "no-referrer"
+      });
+      if (!response.ok) throw new Error("Weather service unavailable");
+      const data = await response.json();
+      if (activeRequest !== controller || controller.signal.aborted) return;
+      render(data);
+      updatedAt = Date.now();
+    } catch {
+      if (activeRequest === controller) clearWeather("Weather unavailable. Check your connection and refresh.");
+    } finally {
+      clearTimeout(timer);
+      if (activeRequest === controller) activeRequest = null;
+    }
+  }
+
+  function init() {
+    const refresh = document.getElementById("wx-refresh");
+    refresh.addEventListener("click", () => {
+      if (!KRISHI.api.token()) return;
+      clearWeather("Checking your location…");
+      refresh.disabled = true;
+      KRISHI.bus.emit("weather-refresh");
+    });
+    KRISHI.bus.on("weather-location-error", clearWeather);
+    KRISHI.bus.on("weather-position", ({ latitude, longitude }) => {
+      const query = new URLSearchParams({
+        latitude: latitude.toFixed(2), longitude: longitude.toFixed(2),
+        current: currentFields.join(","), daily: dailyFields.join(","),
+        timezone: "auto", forecast_days: "6"
+      });
+      load("https://api.open-meteo.com/v1/forecast?" + query);
+    });
+    function refreshIfDue() {
+      if (lastUrl && !document.hidden && KRISHI.api.token()) load(lastUrl);
+    }
+    setInterval(refreshIfDue, 60000);
+    document.addEventListener("visibilitychange", refreshIfDue);
   }
 
   KRISHI.weather = { init };

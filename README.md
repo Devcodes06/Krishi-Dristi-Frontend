@@ -18,7 +18,7 @@ and what to sow next. Built in West Bengal, for Indian fields 🇮🇳.
 - **Live soil / X-ray view** — N·P·K + temperature/moisture/pH dashboard with glow markers.
 - **Water ledger** — daily evapotranspiration budget, rain, and ETA math.
 - **Sow verdict** — top-3 crop recommendation + expected yield + sowing guidance.
-- **Weather strip** — rolling 6-day forecast ticker.
+- **Weather strip** — current conditions and six days of forecasts from [Open-Meteo](https://open-meteo.com/). After location access, the browser sends coordinates rounded to two decimal places. The free API is for non-commercial use.
 
 ## Tech stack
 

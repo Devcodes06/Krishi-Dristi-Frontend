@@ -82,18 +82,6 @@
     };
   }
 
-  function forecast() {
-    const icons = ["sun", "sun", "cloud", "rain", "cloud", "storm"];
-    return C.WX_DAYS.map((day, i) => ({
-      day,
-      icon: icons[(i + Math.floor(Math.random() * 2)) % icons.length],
-      hi: Math.round(U.rand(27, 35)),
-      lo: Math.round(U.rand(17, 24)),
-      rain_mm: Math.round(U.rand(0, 14)),
-      humidity: Math.round(U.rand(48, 88))
-    }));
-  }
-
   function seedHistory(moisture) {
     KRISHI.state.history = [];
     let m = moisture - 8;
@@ -105,5 +93,5 @@
     }
   }
 
-  KRISHI.demo = { simulateSensor, cropPrediction, forecast, seedHistory };
+  KRISHI.demo = { simulateSensor, cropPrediction, seedHistory };
 })();
