@@ -20,7 +20,6 @@
 .btn:active { transform: translateY(1px); }
 .btn:disabled { opacity: .55; cursor: wait; }
 .btn[hidden] { display: none; }
-body.theme-deep .btn { color: var(--deep-text); }
 
 .btn--ghost {
   background: transparent;
@@ -55,9 +54,6 @@ body.theme-deep .btn { color: var(--deep-text); }
 .sev-info  { border-color: var(--sev-info);  color: var(--sev-info); }
 .sev-warn  { border-color: var(--sev-warn);  color: var(--sev-warn); }
 .sev-alert { border-color: var(--sev-alert); color: var(--sev-alert); }
-body.theme-deep .sev-ok,
-body.theme-deep .sev-warn,
-body.theme-deep .sev-alert { filter: brightness(1.45); }
 
 .field-label {
   display: block;
@@ -125,11 +121,6 @@ body.theme-deep .sev-alert { filter: brightness(1.45); }
   letter-spacing: .12em;
   border-radius: 6px;
 }
-body.theme-deep .api-banner {
-  background: rgba(126, 53, 22, 0.25);
-  border-color: var(--sev-alert);
-  color: var(--sev-alert);
-}
 
 /* ---- API warning line ---- */
 .api-warning {
@@ -179,7 +170,6 @@ body.theme-deep .api-banner {
   position: relative;
   z-index: 2;
 }
-body.theme-deep .ticker { background: var(--deep-panel); border-top-color: var(--deep-line); }
 .ticker__track {
   display: inline-flex;
   gap: 56px;
@@ -197,8 +187,6 @@ body.theme-deep .ticker { background: var(--deep-panel); border-top-color: var(-
   color: var(--ink-soft);
 }
 .ticker__item b { color: var(--ink); font-weight: 600; }
-body.theme-deep .ticker__item { color: var(--deep-muted); }
-body.theme-deep .ticker__item b { color: var(--deep-text); }
 .ticker__item--chip {
   color: var(--paper);
   background: var(--ink);

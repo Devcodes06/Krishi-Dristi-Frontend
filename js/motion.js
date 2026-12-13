@@ -47,25 +47,23 @@
     });
   }
 
-  /* ---- dark-zone inversion while SUBTERRANEAN is on screen ---- */
+  // Only the fixed header follows the section passing directly beneath it.
   function initDeepTheme() {
-    if (!gsapOK || !window.ScrollTrigger) return;
     const zone = document.getElementById("subterranean");
-    if (!zone) return;
-    // Start from the section HEADING (not the padded section edge) so the
-    // theme flips when the X-ray title arrives, not while Setup is still visible.
-    const head = zone.querySelector(".sec-head") || zone;
-    ScrollTrigger.create({
-      trigger: head,
-      start: "top 55%",
-      endTrigger: zone,
-      end: "bottom 45%",
-      onToggle(self) {
-        document.body.classList.toggle("theme-deep", self.isActive);
-      }
+    const header = document.querySelector(".masthead");
+    if (!zone || !header) return;
+    function updateHeader() {
+      const { top, bottom } = zone.getBoundingClientRect();
+      const edge = header.offsetHeight;
+      header.classList.toggle("over-soil", top <= edge && bottom > edge);
+    }
+    window.addEventListener("scroll", updateHeader, { passive: true });
+    window.addEventListener("resize", updateHeader);
+    window.addEventListener("load", () => {
+      window.ScrollTrigger?.refresh();
+      updateHeader();
     });
-    // Images load after the first layout pass and shift section positions.
-    window.addEventListener("load", () => ScrollTrigger.refresh());
+    updateHeader();
   }
 
   /* ---- gentle parallax for strata bands & hero art ---- */

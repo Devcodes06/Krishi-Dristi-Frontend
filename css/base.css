@@ -13,7 +13,6 @@ body {
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
-  transition: background-color .7s ease, color .7s ease;
   padding-top: var(--masthead-h);
 }
 
@@ -58,14 +57,6 @@ em, .it { font-style: italic; font-weight: 400; }
 
 main { position: relative; z-index: 1; }
 
-/* ---- deep theme flip ---- */
-body.theme-deep {
-  background: var(--deep-bg);
-  color: var(--deep-text);
-}
-body.theme-deep ::selection { background: var(--deep-text); color: var(--deep-bg); }
-body.theme-deep #bg-canvas { opacity: .25; }
-
 /* ---- masthead ---- */
 .masthead {
   position: fixed;
@@ -78,9 +69,10 @@ body.theme-deep #bg-canvas { opacity: .25; }
   padding-inline: var(--gutter);
   background: var(--paper);
   border-bottom: 1px solid var(--line);
-  transition: background-color .7s ease, border-color .7s ease;
+  transition: background-color .22s ease, border-color .22s ease, color .22s ease;
 }
-body.theme-deep .masthead {
+.masthead.over-soil {
+  color: var(--deep-text);
   background: var(--deep-bg);
   border-bottom-color: var(--deep-line);
 }
@@ -95,7 +87,7 @@ body.theme-deep .masthead {
   font-size: 19px;
   flex: none;
 }
-body.theme-deep .brand__mark { color: var(--deep-text); }
+.masthead.over-soil .brand__mark { color: var(--deep-text); }
 .brand__name { font-family: var(--font-mono); font-size: 12px; letter-spacing: .22em; }
 
 .masthead__nav { display: flex; gap: 20px; margin-left: auto; }
@@ -109,7 +101,7 @@ body.theme-deep .brand__mark { color: var(--deep-text); }
   transition: opacity .2s ease, color .2s ease;
 }
 .masthead__nav a:hover { opacity: 1; color: var(--accent); }
-body.theme-deep .masthead__nav a:hover { color: var(--deep-text); }
+.masthead.over-soil .masthead__nav a:hover { color: var(--deep-text); }
 
 .status-chip {
   display: flex; align-items: center; gap: 8px;
@@ -136,7 +128,7 @@ body.theme-deep .masthead__nav a:hover { color: var(--deep-text); }
   letter-spacing: .08em;
   color: var(--ink-faint);
 }
-body.theme-deep .status-note { color: var(--deep-muted); }
+.masthead.over-soil + .status-note { color: var(--deep-muted); }
 
 /* ---- section scaffolding ---- */
 section { position: relative; }
@@ -161,7 +153,6 @@ footer {
   font-size: 13px;
   color: var(--ink-soft);
 }
-body.theme-deep footer { color: var(--deep-muted); border-top-color: var(--deep-line); }
 footer .mono { color: inherit; margin-bottom: 10px; display: block; }
 footer code { font-family: var(--font-mono); font-size: 11px; word-break: break-all; }
 

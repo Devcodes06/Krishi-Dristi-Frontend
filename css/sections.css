@@ -208,6 +208,31 @@
 }
 
 /* ================= SUBTERRANEAN (dark zone) ================= */
+/* Keep the background on the soil section, including on wide screens. */
+#subterranean {
+  max-width: none;
+  padding-inline: max(var(--gutter), (100% - var(--maxw)) / 2 + var(--gutter));
+  color: var(--deep-text);
+  background-color: var(--deep-bg);
+}
+#subterranean .sec-index { color: var(--deep-muted); }
+#subterranean .sec-index::after { background: var(--deep-line); }
+#subterranean .sec-title em { color: #b7d8a8; }
+#subterranean ::selection { background: var(--deep-text); color: var(--deep-bg); }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    #subterranean {
+      animation: soil-entry linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+    @keyframes soil-entry {
+      from { background-color: #344d36; }
+      to { background-color: var(--deep-bg); }
+    }
+  }
+}
+
 .sub-grid {
   display: grid;
   grid-template-columns: 5fr 7fr;
@@ -472,7 +497,7 @@ footer {
   transform: scaleX(0);
   transform-origin: left;
 }
-.theme-deep .page-depth { background: var(--deep-muted); }
+.masthead.over-soil .page-depth { background: var(--deep-muted); }
 .masthead__nav a { position: relative; }
 .masthead__nav a::after {
   content: "";
@@ -565,7 +590,6 @@ footer {
 .ticker.is-paused .ticker-toggle::after { width: 0; height: 0; border: 7px solid transparent; border-left: 10px solid; }
 .ticker.is-paused .ticker__track { animation-play-state: paused; }
 .ticker-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
-body.theme-deep .sec-title em { color: #b7d8a8; }
 @media (max-width: 1080px) {
   .masthead .status-chip { margin-left: auto; }
   .status-note { position: absolute; }

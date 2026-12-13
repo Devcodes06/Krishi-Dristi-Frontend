@@ -78,7 +78,7 @@
     const stepX = (cv.width - pad * 2) / (H.length - 1);
     const yOf = m => cv.height - pad - ((KRISHI.util.clamp(m, 20, 85) - 20) / 65) * (cv.height - pad * 2);
 
-    ctx.strokeStyle = "rgba(32,48,28,0.75)";
+    ctx.strokeStyle = "#b7d8a8";
     ctx.lineWidth = 1.6;
     ctx.beginPath();
     H.forEach((pt, i) => {
@@ -90,7 +90,7 @@
 
     /* endpoint marker in accent */
     const lastPt = H[H.length - 1];
-    ctx.fillStyle = "#2E6B34";
+    ctx.fillStyle = "#e9efe2";
     ctx.beginPath();
     ctx.arc(pad + (H.length - 1) * stepX, yOf(lastPt.moisture), 3, 0, Math.PI * 2);
     ctx.fill();
