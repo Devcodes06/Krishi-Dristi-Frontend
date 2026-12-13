@@ -1,15 +1,30 @@
 /* ============================================================
    advisory.js — VERDICT section.
-   Soil-type chips → PUT /api/config on change.
-   Reads /api/latest → prediction.top_crops; confidence (0-1)
-   converted to percent; expected_yield_kg_ha converted to t/ha.
-   Location is NOT optional: requested on load via the
-   browser's permission popup; page works regardless of answer.
+   Applies station field settings and renders live crop predictions.
+   Browser coordinates are shown on request and remain local.
    ============================================================ */
 (function () {
   const C = KRISHI.CONFIG;
+  const S = KRISHI.state;
   const $ = id => document.getElementById(id);
   const chips = [];
+  let soilType = C.DEFAULT_SOIL;
+  let dirty = false;
+  let saving = false;
+
+  function populateSelect(select, values) {
+    select.add(new Option("Choose…", ""));
+    values.forEach(value => select.add(new Option(value.trim(), value)));
+  }
+
+  function chooseSoil(value) {
+    soilType = value;
+    chips.forEach(chip => {
+      const selected = chip.dataset.soil === value;
+      chip.classList.toggle("is-active", selected);
+      chip.setAttribute("aria-pressed", String(selected));
+    });
+  }
 
   function buildChips(container) {
     if (!container) return;
@@ -19,52 +34,79 @@
       b.className = "chip chip--soil";
       b.dataset.soil = st;
       b.textContent = st.toUpperCase();
-      if (st === C.DEFAULT_SOIL) {
-        b.classList.add("is-active");
-        KRISHI.state.soilType = st;
-      }
-      b.addEventListener("click", () => selectSoil(b));
+      b.addEventListener("click", () => {
+        chooseSoil(st);
+        dirty = true;
+      });
       container.appendChild(b);
       chips.push(b);
     });
+    chooseSoil(soilType);
   }
 
-  async function selectSoil(btn) {
-    chips.forEach(c => c.classList.remove("is-active"));
-    btn.classList.add("is-active");
-    KRISHI.state.soilType = btn.dataset.soil;
+  function syncFieldSettings() {
+    const config = S.stationConfig;
+    $("field-settings-inputs").disabled = saving || !config || !!S.lastError || !KRISHI.api.token();
+    if (!config || dirty || saving) return;
+
+    const district = $("field-district");
+    const districtOption = C.DISTRICTS.find(value => value.trim() === config.district.trim());
+    district.value = districtOption || "";
+    $("field-season").value = config.season;
+    chooseSoil(config.soil_type);
+  }
+
+  async function saveFieldSettings(event) {
+    event.preventDefault();
+    if (saving || $("field-settings-inputs").disabled) return;
+    const patch = {
+      district: $("field-district").value,
+      season: $("field-season").value,
+      soil_type: soilType
+    };
+    const status = $("field-settings-status");
+    const changed = Object.keys(patch).some(key => patch[key] !== S.stationConfig[key]);
+    saving = true;
+    syncFieldSettings();
+    status.textContent = "Saving station settings…";
     try {
-      await KRISHI.api.configPut({ soil_type: btn.dataset.soil });
-    } catch (e) {
-      // 401 → login overlay shown by api.js; other errors are non-fatal.
-      console.error("config PUT failed", e);
+      S.stationConfig = await KRISHI.api.configPut(patch);
+      dirty = false;
+      if (changed) S.prediction = null;
+      status.textContent = "Saved " + S.stationConfig.district.trim() + " · " + S.stationConfig.season + ".";
+      renderPrediction();
+      await KRISHI.api.pollNow();
+    } catch {
+      status.textContent = "Could not save the station settings. Try again.";
+    } finally {
+      saving = false;
+      syncFieldSettings();
     }
   }
-
-  /* ---- geolocation: asked once, on load, via the browser popup ---- */
-  function geoStatus(t) { const e = $("geo-status"); if (e) e.textContent = t; }
 
   function requestLocation() {
+    const status = $("geo-status");
     const coords = $("geo-coords");
+    const button = $("geo-locate");
     if (!("geolocation" in navigator)) {
-      geoStatus("This browser can't share location — advisory runs region-generic.");
+      status.textContent = "Location unavailable. Choose the station district above.";
       return;
     }
-    geoStatus("Asking your browser for your field's location…");
+    button.disabled = true;
+    coords.textContent = "";
+    status.textContent = "Getting your device location…";
     navigator.geolocation.getCurrentPosition(
       pos => {
-        const la = pos.coords.latitude.toFixed(4);
-        const lo = pos.coords.longitude.toFixed(4);
-        KRISHI.state.location = { lat: +la, lon: +lo };
-        geoStatus("Field located — advisory tuned to your area.");
-        if (coords) coords.textContent = la + "° N · " + lo + "° E";
+        const { latitude, longitude } = pos.coords;
+        coords.textContent = latitude.toFixed(4) + "°, " + longitude.toFixed(4) + "°";
+        status.textContent = "Device location shown. Choose and apply your station's district above.";
+        button.disabled = false;
       },
       err => {
-        geoStatus(
-          err.code === 1
-            ? "Location blocked — allow it in the address bar to tune the advisory."
-            : "Location unavailable — advisory runs region-generic."
-        );
+        status.textContent = err.code === 1
+          ? "Location permission denied. Choose the station district above."
+          : "Location unavailable. Choose the station district above.";
+        button.disabled = false;
       },
       { enableHighAccuracy: false, timeout: 12000, maximumAge: 600000 }
     );
@@ -72,13 +114,13 @@
 
   /* ---- prediction rendering ---- */
   function renderPrediction() {
-    const P = KRISHI.state.prediction;
-    if (!P || !P.top_crops || !P.top_crops.length) return;
+    const P = S.prediction;
+    const crops = P?.top_crops || [];
     const rowsWrap = $("crop-rows");
     if (!rowsWrap) return;
     rowsWrap.innerHTML = "";
 
-    P.top_crops.forEach((c, i) => {
+    crops.forEach((c, i) => {
       const meta = C.CROPS[c.crop] || {};
       const confPct = Math.round(c.confidence * 100);
       const row = document.createElement("article");
@@ -99,7 +141,7 @@
     const warningsBox = $("api-warnings");
     if (warningsBox) {
       warningsBox.innerHTML = "";
-      if (P.warnings && P.warnings.length > 0) {
+      if (P?.warnings?.length) {
         const line = document.createElement("div");
         line.className = "api-warning";
         line.textContent = P.warnings[0];
@@ -126,31 +168,41 @@
       });
     }
 
-    const yieldKgHa = P.top_crops[0].expected_yield_kg_ha;
+    const yieldKgHa = crops[0]?.expected_yield_kg_ha;
     const yieldT = Number.isFinite(yieldKgHa) ? yieldKgHa / 1000 : null;
     const el = $("yield-num");
-    if (el) KRISHI.motion.tickNumber(el, yieldT != null ? yieldT : 0, 2);
+    if (el) {
+      if (yieldT === null) el.textContent = "––";
+      else KRISHI.motion.tickNumber(el, yieldT, 2);
+    }
     const bar = $("yield-bar-fill");
     if (bar) {
       bar.style.width = KRISHI.util.clamp((yieldT || 0) * 12, 4, 96) + "%";
     }
     const src = $("advice-src");
     if (src) {
-      const loc = KRISHI.state.location
-        ? " · @ " + KRISHI.state.location.lat + "°N " + KRISHI.state.location.lon + "°E"
-        : "";
-      src.textContent = (KRISHI.state.mode === "live"
-        ? "inference: live · station stream" : "inference: onboard simulation (demo)") + loc;
+      const config = S.stationConfig;
+      if (S.lastError) src.textContent = "Station offline · demo mode";
+      else if (config) {
+        const field = config.district.trim() + " · " + config.season;
+        src.textContent = crops.length ? "Station advice · " + field : "Waiting for advice · " + field;
+      } else src.textContent = "Waiting for station advice…";
     }
   }
 
   function init() {
+    populateSelect($("field-district"), C.DISTRICTS);
+    populateSelect($("field-season"), C.SEASONS);
     buildChips($("soil-chips"));
-    const go = $("advise-btn");
-    if (go) go.addEventListener("click", () => KRISHI.api.pollNow());
-    requestLocation();
+    const form = $("field-settings");
+    form.addEventListener("change", () => { dirty = true; });
+    form.addEventListener("submit", saveFieldSettings);
+    $("geo-locate").addEventListener("click", requestLocation);
     renderPrediction();
-    KRISHI.bus.on("data", renderPrediction);
+    KRISHI.bus.on("data", () => {
+      syncFieldSettings();
+      renderPrediction();
+    });
   }
 
   KRISHI.advisory = { init, renderPrediction };

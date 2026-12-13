@@ -8,6 +8,7 @@
   const C = KRISHI.CONFIG, S = KRISHI.state, bus = KRISHI.bus;
 
   const LOGIN_KEY = "krishi_token";
+  let configRevision = 0;
 
   function token() {
     try { return sessionStorage.getItem(LOGIN_KEY); } catch (e) { return null; }
@@ -72,7 +73,9 @@
   }
 
   async function configPut(patch) {
-    return await fetchJSON(C.API_BASE + "/api/config", { method: "PUT", body: patch });
+    const config = await fetchJSON(C.API_BASE + "/api/config", { method: "PUT", body: patch });
+    configRevision++;
+    return config;
   }
 
   async function history({ limit = 120, since } = {}) {
@@ -140,6 +143,7 @@
     S.failures = 0;
     S.sensor = normalize(data.sensor);
     S.prediction = data.prediction;
+    S.stationConfig = data.config;
     S.latestStatus = data.status;
     pushHistory(S.sensor);
     S.samples++;
@@ -171,12 +175,14 @@
       showLogin(true);
       return;
     }
+    const revision = configRevision;
     try {
       const data = await latest();
+      if (revision !== configRevision) return;
       if (!data || data.error) throw new Error(data.error || "malformed payload");
       applyLive(data);
     } catch (err) {
-      enterDemo(err);
+      if (revision === configRevision) enterDemo(err);
     }
   }
 

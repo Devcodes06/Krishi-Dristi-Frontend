@@ -49,6 +49,17 @@ KRISHI.CONFIG = {
   ],
   DEFAULT_SOIL: "Alluvial Soil",
 
+  // Exact validation values from the backend, including its Bardhaman alias.
+  DISTRICTS: [
+    "Alipurduar", "Bankura", " Bardhaman", "Birbhum", "Cooch Behar",
+    "Dakshin Dinajpur", "Darjeeling", "Hooghly", "Howrah", "Jalpaiguri",
+    "Jhargram", "Kalimpong", "Kolkata", "Malda", "Murshidabad", "Nadia",
+    "North 24 Parganas", "Paschim Medinipur (West Medinipur)",
+    "Purba Medinipur (East Medinipur)", "Purulia", "Siliguri",
+    "South 24 Parganas", "Uttar Dinajpur (North Dinajpur)"
+  ],
+  SEASONS: ["Autumn", "Kharif", "Rabi", "Summer", "Whole Year", "Winter"],
+
   DEMO: {
     npk: { nitrogen: [68, 132], phosphorus: [24, 62], potassium: [32, 84] },
     soil: { temperature: [21.5, 30.5], moisture: [36, 74], ph: [5.9, 7.5] }
@@ -89,7 +100,7 @@ KRISHI.state = {
   sensor: null,        // { npk:{nitrogen,phosphorus,potassium}, soil:{temperature,moisture,ph} }
   prediction: null,    // { top_crops:[{crop,probability}], expected_yield }
   history: [],         // [{t, moisture}] sparkline feed
-  soilType: KRISHI.CONFIG.DEFAULT_SOIL,
+  stationConfig: null,
   samples: 0,
   lastUpdate: 0,
   lastError: null

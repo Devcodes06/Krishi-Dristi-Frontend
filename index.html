@@ -334,20 +334,31 @@
 
     <div class="verdict-grid">
       <div class="advisory-rail" data-reveal>
-        <div>
-          <span class="field-label">SOIL TYPE</span>
-          <div class="chip-row" id="soil-chips"><!-- chips injected --></div>
-        </div>
+        <form id="field-settings">
+          <fieldset id="field-settings-inputs" class="field-settings" disabled>
+            <legend class="field-label">STATION FIELD SETTINGS</legend>
+            <label class="field-label" for="field-district">DISTRICT</label>
+            <select id="field-district" required></select>
+            <label class="field-label" for="field-season">GROWING SEASON</label>
+            <select id="field-season" required></select>
+            <div>
+              <span class="field-label" id="soil-label">SOIL TYPE</span>
+              <div class="chip-row" id="soil-chips" role="group" aria-labelledby="soil-label"></div>
+            </div>
+            <button class="btn" id="advise-btn" type="submit">APPLY FIELD SETTINGS</button>
+          </fieldset>
+          <p class="mono field-settings-status" id="field-settings-status" role="status"></p>
+        </form>
         <div class="geo-card">
-          <span class="field-label">LOCATION</span>
-          <p class="geo-status" id="geo-status">Asking your browser for your field's location…</p>
+          <span class="field-label">BROWSER LOCATION</span>
+          <button class="btn btn--ghost btn--sm" id="geo-locate" type="button">SHOW MY LOCATION</button>
+          <p class="geo-status" id="geo-status" role="status">Choose the district where your station is installed.</p>
           <span class="mono" id="geo-coords"></span>
         </div>
         <div class="api-status-line">
           <span class="field-label">API STATUS</span>
           <span class="mono" id="api-status">--</span>
         </div>
-        <button class="btn" id="advise-btn" type="button">GET ADVISORY</button>
       </div>
 
       <div data-reveal>

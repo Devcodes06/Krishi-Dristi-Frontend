@@ -27,7 +27,7 @@ VALID_SOIL_TYPES = [
     "Sandy Soil", "Terai Alluvial Soil",
 ]
 VALID_DISTRICTS = [
-    "Hooghly", "Bankura", "Purulia", "Bardhaman", "Alipurduar",
+    "Hooghly", "Bankura", "Purulia", " Bardhaman", "Alipurduar",
     "Birbhum", "Cooch Behar", "Dakshin Dinajpur", "Darjeeling",
     "Howrah", "Jalpaiguri", "Jhargram", "Kalimpong", "Kolkata",
     "Malda", "Murshidabad", "Nadia", "North 24 Parganas",

@@ -122,6 +122,7 @@ Status semantics:
 - `"stale"` — last snapshot older than `3 x snapshot_seconds`.
 - `"warming_up"` — no snapshot yet.
 - `"degraded"` — too few valid readings; `prediction` is `null`.
+- After field settings change, `prediction` is `null` until a result for the current district, season, and soil type is available.
 
 `HistoryItem` = `{"timestamp": float, "sensor": <same shape as above>, "top_crop": str|null, "confidence": float|null}`
 
