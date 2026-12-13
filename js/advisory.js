@@ -12,6 +12,9 @@
   let dirty = false;
   let saving = false;
   let locating = false;
+  let loginLocationPending = true;
+  let loginFix = null;
+  let positionRequest = null;
 
   function populateSelect(select, values) {
     select.add(new Option("Choose…", ""));
@@ -73,6 +76,7 @@
     try {
       S.stationConfig = await KRISHI.api.configPut(patch);
       dirty = false;
+      $("location-notice").hidden = true;
       $("geo-status").textContent = "Use GPS at your field to check the station district and season again.";
       if (changed) S.prediction = null;
       status.textContent = "Saved " + S.stationConfig.district.trim() + " · " + S.stationConfig.season + ".";
@@ -86,40 +90,94 @@
     }
   }
 
+  function locationStatus(message) {
+    $("geo-status").textContent = message;
+    const notice = $("location-notice");
+    notice.hidden = false;
+    notice.textContent = message + " View field settings →";
+  }
+
+  function getPosition() {
+    if (!positionRequest) {
+      positionRequest = new Promise((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(resolve, reject, {
+          enableHighAccuracy: true, timeout: 15000, maximumAge: 0
+        });
+      }).finally(() => { positionRequest = null; });
+    }
+    return positionRequest;
+  }
+
+  function locationError(error) {
+    if (error.code === 1) return "Location blocked. Allow location in site settings and enable device location, then retry.";
+    if (error.code === 3) return "Location timed out. Retry near a window or outdoors.";
+    return "Location unavailable. Check your device’s location settings and try again.";
+  }
+
+  async function prepareLocation() {
+    loginLocationPending = false;
+    loginFix = null;
+    if (!navigator.geolocation || !window.isSecureContext) {
+      locationStatus("Location requires a browser with location support on HTTPS or localhost.");
+      return;
+    }
+    locationStatus("Allow location to suggest your district. Coordinates stay on this device.");
+    try {
+      const position = await getPosition();
+      if (locating || !KRISHI.api.token()) return;
+      loginFix = position;
+      locationStatus("Location ready. Select Suggest from GPS to fill your district and season.");
+    } catch (error) {
+      if (!locating) locationStatus(locationError(error));
+    }
+  }
+
   async function requestLocation() {
     if (locating || saving) return;
     locating = true;
     syncFieldSettings();
     $("field-settings-status").textContent = "";
-    const status = $("geo-status");
-    status.textContent = "Checking your location…";
+    locationStatus("Checking your district…");
     const season = KRISHI.fieldGuide.season();
-    let district = "";
     let message;
+    let position;
+    let matched = false;
     try {
-      const position = await new Promise((resolve, reject) => {
-        navigator.geolocation.getCurrentPosition(resolve, reject, {
-          enableHighAccuracy: true, timeout: 12000, maximumAge: 0
-        });
-      });
-      const response = await fetch("maps/west-bengal.json", { signal: AbortSignal.timeout(10000) });
-      if (!response.ok) throw new Error("Map unavailable");
-      const match = KRISHI.fieldGuide.locate(await response.json(), position.coords);
-      district = match.district || "";
-      if (district) message = "GPS suggests " + district + ".";
-      else if (match.uncertain) message = "Too close to a boundary or GPS accuracy is low.";
-      else if (match.name) message = match.name + " has no exact model match.";
-      else message = "Location outside the West Bengal map.";
+      // Reuse the sign-in fix once. Later attempts always request a fresh reading.
+      position = loginFix && Date.now() - loginFix.timestamp < 30000
+        ? loginFix : await getPosition();
+      loginFix = null;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 10000);
+      let map;
+      try {
+        const response = await fetch("maps/west-bengal.json", { signal: controller.signal });
+        if (!response.ok) throw new Error("Map unavailable");
+        map = await response.json();
+      } finally {
+        clearTimeout(timer);
+      }
+      const match = KRISHI.fieldGuide.locate(map, position.coords);
+      if (match.district) {
+        matched = true;
+        $("field-district").value = match.district;
+        $("field-season").value = season;
+        dirty = true;
+        message = "GPS suggests " + match.district + " · " + season + ". Review and confirm to update the station.";
+      } else if (match.uncertain) {
+        message = "Location accuracy is about " + Math.ceil(position.coords.accuracy) +
+          " m. A district boundary is nearby. Try a more precise location or check the district manually.";
+      } else if (match.name) {
+        message = match.name + " has no exact model match. Check the station district.";
+      } else {
+        message = "Location outside the West Bengal map. Check the station district.";
+      }
     } catch (error) {
-      message = error.code === 1 ? "Location permission denied." : "Location or map unavailable.";
+      message = position ? "District map unavailable. Reload the dashboard and retry." : locationError(error);
     } finally {
-      $("field-district").value = district;
-      $("field-season").value = season;
-      dirty = true;
       locating = false;
       syncFieldSettings();
-      status.textContent = message + " The calendar suggests " + season + ". " +
-        (district ? "Review both for your station before applying." : "Choose the district and check the season before applying.");
+      locationStatus(message + (matched ? "" : " Calendar suggests " + season + "."));
     }
   }
 
@@ -210,7 +268,9 @@
     form.addEventListener("submit", saveFieldSettings);
     $("geo-locate").addEventListener("click", requestLocation);
     renderPrediction();
-    KRISHI.bus.on("data", () => {
+    KRISHI.bus.on("auth", prepareLocation);
+    KRISHI.bus.on("data", mode => {
+      if (loginLocationPending && mode === "live") prepareLocation();
       syncFieldSettings();
       renderPrediction();
     });
