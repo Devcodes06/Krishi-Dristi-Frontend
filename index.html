@@ -337,6 +337,10 @@
         <form id="field-settings">
           <fieldset id="field-settings-inputs" class="field-settings" disabled>
             <legend class="field-label">STATION FIELD SETTINGS</legend>
+            <div class="geo-card">
+              <button class="btn btn--ghost btn--sm" id="geo-locate" type="button">SUGGEST FROM GPS</button>
+              <p class="geo-status" id="geo-status" role="status">At your field? Use this device’s location and the date in India. Coordinates stay on this device.</p>
+            </div>
             <label class="field-label" for="field-district">DISTRICT</label>
             <select id="field-district" required></select>
             <label class="field-label" for="field-season">GROWING SEASON</label>
@@ -345,16 +349,10 @@
               <span class="field-label" id="soil-label">SOIL TYPE</span>
               <div class="chip-row" id="soil-chips" role="group" aria-labelledby="soil-label"></div>
             </div>
-            <button class="btn" id="advise-btn" type="submit">APPLY FIELD SETTINGS</button>
+            <button class="btn" id="advise-btn" type="submit">CONFIRM &amp; APPLY</button>
           </fieldset>
           <p class="mono field-settings-status" id="field-settings-status" role="status"></p>
         </form>
-        <div class="geo-card">
-          <span class="field-label">BROWSER LOCATION</span>
-          <button class="btn btn--ghost btn--sm" id="geo-locate" type="button">SHOW MY LOCATION</button>
-          <p class="geo-status" id="geo-status" role="status">Choose the district where your station is installed.</p>
-          <span class="mono" id="geo-coords"></span>
-        </div>
         <div class="api-status-line">
           <span class="field-label">API STATUS</span>
           <span class="mono" id="api-status">--</span>
@@ -434,6 +432,7 @@
 <script src="js/scan.js"></script>
 <script src="js/dashboard.js"></script>
 <script src="js/water.js"></script>
+<script src="js/field-guide.js"></script>
 <script src="js/advisory.js"></script>
 <script src="js/weather.js"></script>
 <script src="js/main.js"></script>

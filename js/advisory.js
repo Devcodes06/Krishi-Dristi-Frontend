@@ -1,7 +1,7 @@
 /* ============================================================
    advisory.js — VERDICT section.
    Applies station field settings and renders live crop predictions.
-   Browser coordinates are shown on request and remain local.
+   Browser coordinates are matched locally on request.
    ============================================================ */
 (function () {
   const C = KRISHI.CONFIG;
@@ -11,6 +11,7 @@
   let soilType = C.DEFAULT_SOIL;
   let dirty = false;
   let saving = false;
+  let locating = false;
 
   function populateSelect(select, values) {
     select.add(new Option("Choose…", ""));
@@ -46,7 +47,7 @@
 
   function syncFieldSettings() {
     const config = S.stationConfig;
-    $("field-settings-inputs").disabled = saving || !config || !!S.lastError || !KRISHI.api.token();
+    $("field-settings-inputs").disabled = saving || locating || !config || !!S.lastError || !KRISHI.api.token();
     if (!config || dirty || saving) return;
 
     const district = $("field-district");
@@ -72,6 +73,7 @@
     try {
       S.stationConfig = await KRISHI.api.configPut(patch);
       dirty = false;
+      $("geo-status").textContent = "Use GPS at your field to check the station district and season again.";
       if (changed) S.prediction = null;
       status.textContent = "Saved " + S.stationConfig.district.trim() + " · " + S.stationConfig.season + ".";
       renderPrediction();
@@ -84,32 +86,41 @@
     }
   }
 
-  function requestLocation() {
+  async function requestLocation() {
+    if (locating || saving) return;
+    locating = true;
+    syncFieldSettings();
+    $("field-settings-status").textContent = "";
     const status = $("geo-status");
-    const coords = $("geo-coords");
-    const button = $("geo-locate");
-    if (!("geolocation" in navigator)) {
-      status.textContent = "Location unavailable. Choose the station district above.";
-      return;
+    status.textContent = "Checking your location…";
+    const season = KRISHI.fieldGuide.season();
+    let district = "";
+    let message;
+    try {
+      const position = await new Promise((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(resolve, reject, {
+          enableHighAccuracy: true, timeout: 12000, maximumAge: 0
+        });
+      });
+      const response = await fetch("maps/west-bengal.json", { signal: AbortSignal.timeout(10000) });
+      if (!response.ok) throw new Error("Map unavailable");
+      const match = KRISHI.fieldGuide.locate(await response.json(), position.coords);
+      district = match.district || "";
+      if (district) message = "GPS suggests " + district + ".";
+      else if (match.uncertain) message = "Too close to a boundary or GPS accuracy is low.";
+      else if (match.name) message = match.name + " has no exact model match.";
+      else message = "Location outside the West Bengal map.";
+    } catch (error) {
+      message = error.code === 1 ? "Location permission denied." : "Location or map unavailable.";
+    } finally {
+      $("field-district").value = district;
+      $("field-season").value = season;
+      dirty = true;
+      locating = false;
+      syncFieldSettings();
+      status.textContent = message + " The calendar suggests " + season + ". " +
+        (district ? "Review both for your station before applying." : "Choose the district and check the season before applying.");
     }
-    button.disabled = true;
-    coords.textContent = "";
-    status.textContent = "Getting your device location…";
-    navigator.geolocation.getCurrentPosition(
-      pos => {
-        const { latitude, longitude } = pos.coords;
-        coords.textContent = latitude.toFixed(4) + "°, " + longitude.toFixed(4) + "°";
-        status.textContent = "Device location shown. Choose and apply your station's district above.";
-        button.disabled = false;
-      },
-      err => {
-        status.textContent = err.code === 1
-          ? "Location permission denied. Choose the station district above."
-          : "Location unavailable. Choose the station district above.";
-        button.disabled = false;
-      },
-      { enableHighAccuracy: false, timeout: 12000, maximumAge: 600000 }
-    );
   }
 
   /* ---- prediction rendering ---- */
