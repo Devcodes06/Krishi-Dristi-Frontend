@@ -11,9 +11,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 
 <link rel="stylesheet" href="css/tokens.css?v=20261214.2">
-<link rel="stylesheet" href="css/base.css?v=20261214.4">
+<link rel="stylesheet" href="css/base.css?v=20261214.6">
 <link rel="stylesheet" href="css/components.css?v=20261214.4">
-<link rel="stylesheet" href="css/sections.css?v=20261214.4">
+<link rel="stylesheet" href="css/sections.css?v=20261214.6">
 </head>
 
 <body>
@@ -73,8 +73,8 @@
 
   <!-- ================= HERO ================= -->
   <section class="wrap hero">
+    <a href="#verdict" id="location-notice" class="geo-status" role="status" hidden></a>
     <div class="hero__left">
-      <a href="#verdict" id="location-notice" class="geo-status" role="status" hidden></a>
       <p class="mono hero__kicker" data-reveal>For farmers · for first-generation growers</p>
       <h1 class="hero__title" data-reveal>Your crops<br>grow with <em>us.<svg class="sprig" aria-hidden="true" viewBox="0 0 204 74">
           <path class="stem" pathLength="1" d="M3 68 Q62 55 120 60 Q168 65 193 14"/>
@@ -95,9 +95,9 @@
       </div>
     </div>
 
-    <figure class="hero__art" data-drift="-14">
+    <figure class="hero__art">
       <div class="canopy-frame">
-      <img src="assets/hero-trees.jpg" alt="Tipuana tree canopy reaching into the sky" loading="eager">
+        <img data-drift="-14" src="assets/hero-trees.jpg" alt="Tipuana tree canopy reaching into the sky" loading="eager">
       </div>
     </figure>
   </section>
