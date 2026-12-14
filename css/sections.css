@@ -15,13 +15,18 @@
 .hero__left { container-type: inline-size; min-width: 0; }
 .hero__kicker { margin-bottom: 22px; color: var(--ink-faint); }
 .hero__title {
-  /* Leave space for the sprig extending past the last word. */
   font-size: min(7.3vw, 116px);
   font-size: min(14.3cqw, 116px);
   line-height: .98;
   letter-spacing: -0.02em;
 }
-.hero__title em { color: var(--accent-deep); }
+.hero__title em {
+  color: var(--accent-deep);
+  position: relative;
+  display: inline-block;
+  /* Include the full animated leaf in the width of the line. */
+  width: 1.95em;
+}
 .hero__sub {
   margin-top: 26px;
   max-width: 48ch;
@@ -526,12 +531,10 @@ footer {
 }
 .masthead__nav a:is(:hover, :focus-visible, [aria-current])::after { transform: scaleX(1); }
 .masthead__nav a[aria-current] { opacity: 1; }
-.hero__title em { position: relative; display: inline-block; }
 .sprig {
   position: absolute;
-  max-width: none;
-  width: 1.95em;
-  left: -.05em;
+  width: 100%;
+  left: 0;
   bottom: -.16em;
   fill: var(--accent);
   pointer-events: none;
@@ -622,8 +625,7 @@ footer {
   .crop-row__conf .bar > span { transition: width .45s ease-out; }
   .canopy-frame img { transition: scale .65s ease-out; }
   .canopy-frame:hover img { scale: 1.03; }
-  .wx-card { transition: background-color .2s, transform .24s ease-out; }
-  .wx-card:hover { transform: translateY(-3px); }
+  /* Keep the cards aligned after the entrance animation. Only the icon moves on hover. */
   .wx-card:hover .wx-icon { animation: sky-drift .65s ease-in-out; }
   @keyframes sky-drift { 50% { transform: translate(3px, -3px) rotate(8deg); } }
 }

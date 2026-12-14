@@ -37,7 +37,6 @@
     "South 24 Parganas": [22.14, 88.54],
     "Uttar Dinajpur (North Dinajpur)": [25.62, 88.12],
   };
-  let stationFallback = false;
   let sourceLabel = "Device location";
 
   const dailyFields = [
@@ -131,11 +130,17 @@
   }
 
   function init() {
+    let locationMode = "pending";
+    let fallbackTimer;
+    let fallbackDistrict;
     const refresh = document.getElementById("wx-refresh");
     refresh.addEventListener("click", () => {
       if (!KRISHI.api.token()) return;
       clearWeather("Checking your location…");
       refresh.disabled = true;
+      locationMode = "pending";
+      fallbackDistrict = null;
+      waitForLocation();
       KRISHI.bus.emit("weather-refresh");
     });
     function requestForecast(latitude, longitude, label) {
@@ -149,11 +154,11 @@
       load("https://api.open-meteo.com/v1/forecast?" + query);
     }
 
-    let fallbackDistrict;
     function stationWeather() {
-      if (!stationFallback || !KRISHI.api.token()) return;
+      if (!KRISHI.api.token()) return;
       const district = KRISHI.state.stationConfig?.district?.trim();
-      if (!district || district === fallbackDistrict) return;
+      if (!district) return clearWeather("Waiting for the saved station district…");
+      if (district === fallbackDistrict) return;
       fallbackDistrict = district;
       const point = stationPoints[district];
       if (!point) return clearWeather("Weather unavailable for this station. Retry location.");
@@ -161,16 +166,25 @@
       requestForecast(point[0], point[1], "Station area · " + name);
     }
 
-    KRISHI.bus.on("weather-location-error", error => {
-      stationFallback = error.code !== 1;
-      fallbackDistrict = null;
-      clearWeather(stationFallback ? "Waiting for the saved station district…" :
-        "Location blocked. Allow location in site settings and refresh weather.");
+    function useStation() {
+      clearTimeout(fallbackTimer);
+      locationMode = "station";
       stationWeather();
+    }
+    // A permission prompt can stay open indefinitely. A later GPS fix still wins.
+    function waitForLocation() {
+      clearTimeout(fallbackTimer);
+      fallbackTimer = setTimeout(useStation, 1500);
+    }
+    KRISHI.bus.on("weather-location-error", useStation);
+    KRISHI.bus.on("data", () => {
+      if (locationMode === "pending" && !fallbackTimer) waitForLocation();
+      if (locationMode === "station") stationWeather();
     });
-    KRISHI.bus.on("data", stationWeather);
     KRISHI.bus.on("weather-position", ({ latitude, longitude }) => {
-      stationFallback = false;
+      clearTimeout(fallbackTimer);
+      locationMode = "device";
+      fallbackDistrict = null;
       requestForecast(latitude, longitude, "Device location");
     });
     function refreshIfDue() {
